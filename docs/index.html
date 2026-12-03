@@ -398,6 +398,36 @@ details[open]::details-content{block-size:auto}
   .wordmark span{transition:none}
 }
 
+/* ---------- GitHub star + social buttons (21st.dev "Star on GitHub", sticker style) ---------- */
+.gh{display:inline-flex;align-items:stretch;text-decoration:none;font-weight:700;font-size:.95rem;line-height:1;color:var(--ink);
+  background:var(--cream);border:var(--line) solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);overflow:hidden;
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.gh:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.gh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.gh > span{display:inline-flex;align-items:center;gap:.45rem;padding:.55em .75em}
+.gh svg{width:1.15em;height:1.15em;flex:none}
+.gh .gh-n{background:var(--sun);border-left:2px solid var(--ink);gap:.3rem;font-variant-numeric:tabular-nums}
+.gh .gh-n[hidden]{display:none}
+.gh .star{transition:rotate .6s var(--expo),scale .6s var(--expo)}
+.gh:hover .star{rotate:144deg;scale:1.2}
+.nav-links a.gh{border-bottom:var(--line) solid var(--ink)}
+.nav-links a.gh:hover{border-color:var(--ink)}
+
+.socials{display:flex;align-items:center;gap:.9rem}
+.socials .gh{font-size:1rem;box-shadow:4px 4px 0 var(--sun)}
+.socials .gh:hover{box-shadow:6px 6px 0 var(--sun)}
+.socials .gh:active{box-shadow:1px 1px 0 var(--sun)}
+.soc{position:relative;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;color:#fff;background:var(--blurple);
+  border:var(--line) solid var(--cream);box-shadow:4px 4px 0 var(--sun);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.soc svg{width:1.45rem;height:1.45rem}
+.soc:hover{transform:translate(-2px,-2px) rotate(-8deg);box-shadow:6px 6px 0 var(--sun)}
+.soc:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sun)}
+.soc::after{content:attr(data-tip);position:absolute;bottom:calc(100% + .7rem);left:50%;translate:-50% 6px;white-space:nowrap;
+  font:700 .8rem/1 var(--body);color:var(--ink);background:var(--sun);border:2px solid var(--ink);border-radius:8px;padding:.45em .6em;
+  opacity:0;pointer-events:none;transition:opacity .2s ease,translate .3s var(--expo)}
+.soc:hover::after,.soc:focus-visible::after{opacity:1;translate:-50% 0}
+footer .wrap{align-items:center}
+
 /* ---------- small screens ---------- */
 @media (max-width: 860px){
   .nav-links a:not(.btn){display:none}
@@ -434,7 +464,7 @@ details[open]::details-content{block-size:auto}
     <div class="nav-links">
       <a href="#cards">The cards</a>
       <a href="#setup">Setup</a>
-      <a href="https://github.com/sadecebar/petuniverse-tracker">GitHub</a>
+      <a class="gh" href="https://github.com/sadecebar/petuniverse-tracker" aria-label="Star PetUniverse Tracker on GitHub"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Star</span><span class="gh-n" hidden><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><b>0</b></span></a>
       <a class="btn btn-main" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">Add to Discord</a>
     </div>
   </nav>
@@ -627,7 +657,10 @@ details[open]::details-content{block-size:auto}
   <p class="wordmark" aria-hidden="true">PetUniverse Tracker</p>
   <div class="wrap">
     <p>A fan project. Not affiliated with Roblox or the makers of Pets Universe. Game data comes from the public petsuniverse.org site. Players and clans in the pictures are made up.</p>
-    <p><a href="https://github.com/sadecebar/petuniverse-tracker">Code on GitHub</a></p>
+    <div class="socials">
+      <a class="gh" href="https://github.com/sadecebar/petuniverse-tracker"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Star on GitHub</span><span class="gh-n" hidden><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><b>0</b></span></a>
+      <a class="soc" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114" data-tip="Add to Discord" aria-label="Add PetUniverse Tracker to Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+    </div>
   </div>
 </footer>
 
@@ -786,6 +819,18 @@ details[open]::details-content{block-size:auto}
       l.classList.add("lit"); clearTimeout(l._t); l._t = setTimeout(() => l.classList.remove("lit"), 500);
     }));
   }
+
+  // live star count from GitHub (shown once there is at least one star; cached for the visit)
+  const showStars = n => {
+    if (!(n > 0)) return;
+    $$(".gh-n").forEach(el => { el.hidden = false; el.querySelector("b").textContent = n >= 1000 ? (n / 1000).toFixed(1) + "k" : n; });
+  };
+  const cached = sessionStorage.getItem("pu-stars");
+  if (cached !== null) showStars(+cached);
+  else fetch("https://api.github.com/repos/sadecebar/petuniverse-tracker")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d) { sessionStorage.setItem("pu-stars", d.stargazers_count); showStars(d.stargazers_count); } })
+    .catch(() => {});
 })();
 </script>
 
