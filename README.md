@@ -10,9 +10,28 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-f59e0b">
 </p>
 
+<p align="center">
+  <a href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">
+    <img alt="Add to Discord" src="https://img.shields.io/badge/Add%20to%20your%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="44">
+  </a>
+</p>
+
 > **Meet Buzz.** 🐝 Buzz is the bee on the logo. Buzz watches a Roblox pet game all day and all night. When someone in your clan hatches a one‑in‑a‑billion pet, the war ranking moves or the rubies pile up, Buzz draws a picture card and posts it in your Discord server, usually within a minute.
 
 **PetUniverse Tracker** is a public Discord bot for the Roblox game *Pets Universe*. Server admins set everything up with slash commands. There are no config files and no restarts. It's used by several Discord communities and runs 24/7 on a home PC.
+
+## ➕ Add it to your server
+
+1. **[Invite PetUniverse Tracker](https://discord.com/oauth2/authorize?client_id=1577741851954520114)** and pick your server. You need the **Manage Server** permission there.
+2. Set up what you want, for example:
+   - `/hatches add-clan clan:<your clan> channel:#hatches` for rare hatch alerts
+   - `/war add clan:<your clan> channel:#clan-war` for hourly war cards
+   - `/rubies add-clan clan:<your clan> channel:#rubies` for rubies pictures
+3. Optional: `/timezone` so times and "today" match your server, and tell your members to `/link roblox:<their name>` to get pinged on their own hatches.
+
+Every `test` command (`/war test`, `/rubies test`, `/hatches test`) shows a card right away, so you can see it working.
+
+<sub>It's free. It runs on a home PC, so it can be offline now and then.</sub>
 
 ---
 
