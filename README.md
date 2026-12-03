@@ -1,0 +1,132 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="PetUniverse Tracker" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white">
+  <img alt="discord.py" src="https://img.shields.io/badge/discord.py-2.7-5865F2?logo=discord&logoColor=white">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-cards-2EAD33?logo=playwright&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-f59e0b">
+</p>
+
+> **Meet Buzz.** 🐝 Buzz is the bee on the logo. Buzz watches a Roblox pet game all day and all night. When someone in your clan hatches a one‑in‑a‑billion pet, the war ranking moves or the rubies pile up, Buzz draws a picture card and posts it in your Discord server, usually within a minute.
+
+**PetUniverse Tracker** is a public Discord bot for the Roblox game *Pets Universe*. Server admins set everything up with slash commands. There are no config files and no restarts. It's used by several Discord communities and runs 24/7 on a home PC.
+
+---
+
+## ✨ What it does
+
+### 🥚 Rare hatches, live
+Add a whole clan or a single player. Every rare pet they hatch is posted as a card with its value, how many exist, the odds and the player's luck. Players can `/link` their Roblox account to get pinged on their own hatches. Nobody else is pinged.
+
+<p align="center"><img src="docs/images/hatch-card.png" alt="Hatch card" width="80%"></p>
+
+### ⚔️ Clan war, every hour
+Each hour every clan gets one card: what each member earned in war points, the clan's total, and its place in the season (with ▲/▼ movement). Up to 5 clans per server. The bot reads the war's schedule from the site: at the end it posts a **final result** card, stays quiet during the break and starts again when the next war begins.
+
+<p align="center"><img src="docs/images/war-card.png" alt="Clan war card" width="90%"></p>
+
+### 💎 Rubies, per clan
+Rubies earned per hour, rubies earned today and rubies donated to the clan today, for every member, plus the clan's donation total at the top. Each clan gets its own picture, posted every 1–24 hours.
+
+<p align="center"><img src="docs/images/rubies-card.png" alt="Rubies card" width="90%"></p>
+
+### 📊 A dashboard for the owner
+A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. It lists every server, what the bot posted and which commands were used in the last 12 hours (with the pictures), and how much CPU, RAM, disk and network the bot uses.
+
+<p align="center"><img src="docs/images/dashboard.png" alt="Dashboard" width="75%"></p>
+
+<sub>All players, clans and servers in these pictures are made up. Only the pet on the hatch card is real.</sub>
+
+---
+
+## ⌨️ Commands
+
+| Command | Who | What it does |
+|---|---|---|
+| `/hatches add-clan` · `add-player` | admins | Post rare hatches from a clan or one player in a channel |
+| `/hatches remove-clan` · `remove-player` · `list` · `test` | admins | Manage the hatch tracker |
+| `/link roblox:<name>` · `/unlink` · `/links` | everyone | Get pinged when your own account hatches something rare |
+| `/war add` · `remove` · `list` · `test` | admins | Hourly war cards for up to 5 clans |
+| `/rubies add-clan` · `add-player` · `remove` · `every` · `stop` · `test` | admins | Rubies pictures, every 1–24 h |
+| `/timezone` | admins | Show times in the server's own time zone |
+| `/status` | admins | What is tracked here, and when it last ran |
+
+Admin commands need the **Manage Server** permission. Every `test` command posts the card right where you type it.
+
+---
+
+## 🛠️ How it works
+
+```mermaid
+flowchart LR
+    site[(petsuniverse.org<br/>public API)] -->|one shared poller<br/>rate limited| bot
+    roblox[(Roblox APIs<br/>usernames, avatars)] --> bot
+    subgraph bot [PetUniverse Tracker]
+        direction TB
+        loops[hatch loop · every minute<br/>war loop · every hour<br/>rubies loop · every hour] --> db[(SQLite)]
+        loops --> cards[HTML card → PNG<br/>headless Chrome]
+    end
+    cards -->|picture posts| discord[Discord servers]
+    discord -->|slash commands| bot
+    bot --> dash[Local dashboard<br/>127.0.0.1:8787]
+```
+
+**Some of the design decisions:**
+
+- **One read for every server.** The hatch feed is read once a minute and matched against all tracked clans and players in every server, so adding servers doesn't add load on the site.
+- **Polite to the source.** All site requests go through one queue with a gap between them. "Too many requests" and server errors are retried with a backoff.
+- **Survives a flaky source.** The site sometimes shows an empty member list for an hour. The last good list is kept in memory *and* in the database, so a restart during a gap doesn't lose it. The war tracker says "website issue" instead of posting an empty card.
+- **Knows the war schedule.** Start and end times come from the site, so the bot posts a final card at the end, stays quiet between wars and never compares one war's points with the next one's.
+- **Cards are real HTML.** Each card is an HTML/CSS template drawn to a PNG by a shared headless Chrome (Playwright). The pictures are sent as plain attachments so Discord shows them large.
+- **Safe by default.** The token is read from a git‑ignored `.env`. Commands are limited to admins where it matters. Pings only go to people who linked themselves (or were linked by an admin). The dashboard is reachable from the same machine only.
+- **Cheap on Discord.** Slash commands are only re‑synced when their definitions actually change (a hash of the command tree is stored).
+
+---
+
+## 🚀 Run it yourself
+
+1. **Create a Discord application** at the [Developer Portal](https://discord.com/developers/applications), add a bot and copy its token. No privileged intents are needed.
+2. **Install** (Python 3.11+ and Google Chrome are needed; Chrome draws the cards):
+   ```bash
+   git clone https://github.com/sadecebar/petuniverse-tracker.git
+   cd petuniverse-tracker
+   python -m venv .venv
+   .venv\Scripts\activate          # Windows  (Linux/macOS: source .venv/bin/activate)
+   pip install -r requirements.txt
+   ```
+3. **Add your token:** copy `.env.example` to `.env` and fill in `DISCORD_TOKEN`.
+4. **Start:**
+   ```bash
+   python bot.py
+   ```
+   The dashboard is at http://localhost:8787. On Windows, `start-hidden.vbs` runs the bot in the background and restarts it if it stops.
+
+| Setting (environment / `.env`) | Default | |
+|---|---|---|
+| `DISCORD_TOKEN` | – | The bot's token (required) |
+| `DEV_GUILD_ID` | – | A test server where commands show up instantly |
+| `PUT_DATA` | `%LOCALAPPDATA%\PetUniverseTracker\data` | Where the database, log and picture copies go |
+| `DASHBOARD_PORT` | `8787` | Port of the local dashboard |
+
+---
+
+## 📁 Project layout
+
+| File | |
+|---|---|
+| `bot.py` | Starts everything: Discord client, command sync, `/status`, `/timezone`, logging |
+| `hatches.py` · `hatchcard.py` | Hatch feed, matching, pings, `/hatches` and `/link` · the hatch card |
+| `war.py` · `clancard.py` | Hourly war snapshots, war schedule, final cards, `/war` · the war card style |
+| `rubies.py` · `rubycard.py` | Hourly player and donation snapshots, `/rubies` · the rubies card style |
+| `pu.py` | Everything that talks to petsuniverse.org and Roblox: one request queue, caches |
+| `render.py` | HTML → PNG with one shared headless Chrome |
+| `db.py` | SQLite (WAL) tables, a small key‑value store, the 12‑hour post and command log |
+| `dashboard.py` | The local status page |
+| `config.py` | Paths and settings |
+
+---
+
+<sub>A fan project. Not affiliated with Roblox or the makers of Pets Universe. Game data comes from the public petsuniverse.org site; please keep its request limits in mind if you run your own copy.</sub>

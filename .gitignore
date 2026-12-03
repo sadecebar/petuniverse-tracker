@@ -1,0 +1,12 @@
+# secrets
+.env
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# local data (normally outside this folder)
+*.sqlite3
+*.sqlite3-*
+*.log
+data/
