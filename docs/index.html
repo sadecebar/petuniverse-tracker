@@ -350,6 +350,54 @@ details[open]::details-content{block-size:auto}
   .shot img,.shot::after{transform:none!important}
 }
 
+/* ---------- round 2 (21st.dev ideas: scroll velocity text, mouse spark,
+   rolling digits, text rotate, giant wordmark footer) ---------- */
+
+/* JS drives the tape so scrolling can push it */
+.js .tape-track{animation:none;will-change:transform}
+
+/* sparkles (cursor trail + bursts) */
+.sparks{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.sp{position:absolute;left:0;top:0;width:var(--z,14px);height:var(--z,14px);margin:calc(var(--z,14px) / -2) 0 0 calc(var(--z,14px) / -2);
+  background:var(--k,var(--sparkle));clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+
+/* the test egg */
+.egg-toy{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.1rem;margin-top:1.8rem;padding-top:1.5rem;border-top:2px dashed oklch(0.45 0.07 285)}
+.egg-btn{display:inline-flex;align-items:center;gap:.55rem;font:700 1rem/1 var(--body);color:var(--ink);cursor:pointer;
+  background:var(--cream);border:var(--line) solid var(--ink);border-radius:14px;padding:.7em 1em .7em .8em;box-shadow:4px 4px 0 var(--sun);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.egg-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sun)}
+.egg-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sun)}
+.egg-btn[disabled]{cursor:progress}
+.egg{display:inline-block;font-size:1.5rem;line-height:1;transform-origin:50% 85%}
+.egg-btn.shake .egg{animation:wobble .9s ease-in-out}
+@keyframes wobble{0%,100%{rotate:0deg}15%{rotate:-16deg}30%{rotate:14deg}45%{rotate:-12deg}60%{rotate:10deg}75%{rotate:-6deg}90%{rotate:3deg}}
+.egg-out{margin:0;font-size:.95rem;color:var(--on-night-soft);max-width:30ch;min-height:2.6em;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.egg-out .rar{font-family:var(--display);font-size:1.05rem;color:var(--ink);background:var(--rc,var(--steel));border:2px solid var(--ink);
+  border-radius:9px;padding:.1em .55em;box-shadow:2px 2px 0 var(--ink);rotate:-3deg}
+.egg-out .odds{font-weight:700;color:var(--on-night);font-variant-numeric:tabular-nums}
+.egg-out.pop{animation:popin .5s var(--expo)}
+@keyframes popin{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+
+/* rotating word */
+.rot{display:grid;justify-items:start;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.rot > span{grid-area:1/1;transition:translate .6s var(--expo),opacity .4s ease;color:var(--cream);-webkit-text-stroke:3px var(--ink);
+  paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+.rot > span:not(.on){translate:0 105%;opacity:0}
+.rot > span.out{translate:0 -105%;opacity:0}
+.rot > span.on{translate:0 0;opacity:1}
+
+/* giant wordmark */
+.wordmark{display:block;margin:0 auto;padding:clamp(1.5rem,3vw,2.5rem) 0 clamp(.5rem,1vw,1rem);width:var(--wrap);
+  font-family:var(--display);font-size:clamp(2.6rem,8.4vw,9.2rem);line-height:.9;white-space:nowrap;text-align:center;
+  color:transparent;-webkit-text-stroke:2px oklch(0.58 0.09 285);user-select:none}
+.wordmark span{display:inline-block;transition:translate .5s var(--expo),color .3s ease,-webkit-text-stroke-color .3s ease}
+.wordmark span:hover,.wordmark span.lit{translate:0 -.12em;color:var(--sun);-webkit-text-stroke-color:var(--ink)}
+@media (prefers-reduced-motion: reduce){
+  .rot > span:not(.on){display:none}
+  .wordmark span{transition:none}
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 860px){
   .nav-links a:not(.btn){display:none}
@@ -457,6 +505,10 @@ details[open]::details-content{block-size:auto}
           <p>Follow a whole clan or a single player. Every rare pet they hatch becomes a card with its <strong>value, how many exist, the odds</strong> and the player's luck.</p>
           <p>Players can <code>/link</code> their Roblox account to get pinged on their own hatches. Nobody else gets pinged.</p>
           <ul class="facts"><li>Clans or single players</li><li>Pings only if you link</li></ul>
+          <div class="egg-toy">
+            <button class="egg-btn" type="button"><span class="egg" aria-hidden="true">🥚</span>Hatch a test egg</button>
+            <p class="egg-out" aria-live="polite">Just for fun. Buzz only posts the rare ones.</p>
+          </div>
         </div>
         <figure class="shot reveal" style="--i:1"><img src="assets/hatch-1000.webp" srcset="assets/hatch-1000.webp 1000w, assets/hatch-2000.webp 2000w" sizes="(max-width: 860px) 92vw, 680px" alt="Rare hatch card for a Secret Golden Turkey Titan" width="1000" height="503" loading="lazy"></figure>
       </article>
@@ -561,7 +613,7 @@ details[open]::details-content{block-size:auto}
     <div class="wrap last-grid reveal">
       <img src="assets/buzz.webp" alt="" width="320" height="320" loading="lazy">
       <div>
-        <h2 id="last-title">Let Buzz watch the game for your clan.</h2>
+        <h2 id="last-title">Let Buzz watch <span class="sr">the game</span><span class="rot" aria-hidden="true"><span class="on">the game</span><span>the hatches</span><span>the war</span><span>the rubies</span></span> for your clan.</h2>
         <a class="btn btn-main" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
           Add to your server
@@ -572,6 +624,7 @@ details[open]::details-content{block-size:auto}
 </main>
 
 <footer>
+  <p class="wordmark" aria-hidden="true">PetUniverse Tracker</p>
   <div class="wrap">
     <p>A fan project. Not affiliated with Roblox or the makers of Pets Universe. Game data comes from the public petsuniverse.org site. Players and clans in the pictures are made up.</p>
     <p><a href="https://github.com/sadecebar/petuniverse-tracker">Code on GitHub</a></p>
@@ -620,6 +673,118 @@ details[open]::details-content{block-size:auto}
         t = setTimeout(() => el.classList.remove("settle"), 650);  // back to a flat, sharp picture
       });
     });
+  }
+
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // sparkles: a small pool of 4-point stars, like the ones on the logo
+  const layer = document.createElement("div"); layer.className = "sparks"; layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+  const COLORS = ["oklch(0.9 0.11 92)", "oklch(0.9 0.175 100)", "oklch(0.975 0.018 95)", "oklch(0.75 0.15 25)"];
+  let alive = 0;
+  const spark = (x, y, dx, dy, size, dur) => {
+    if (still || alive > 40) return;
+    const el = document.createElement("i"); el.className = "sp";
+    el.style.setProperty("--z", size + "px");
+    el.style.setProperty("--k", COLORS[(Math.random() * COLORS.length) | 0]);
+    layer.append(el); alive++;
+    const r = (Math.random() * 120 - 60) | 0;
+    el.animate([
+      { transform: `translate(${x}px, ${y}px) scale(1) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x + dx}px, ${y + dy}px) scale(0) rotate(${r}deg)`, opacity: 0.2 }
+    ], { duration: dur, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }).onfinish = () => { el.remove(); alive--; };
+  };
+  const burst = (x, y, n = 14) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, d = 50 + Math.random() * 60;
+      spark(x, y, Math.cos(a) * d, Math.sin(a) * d, 10 + Math.random() * 10, 700 + Math.random() * 300);
+    }
+  };
+
+  // cursor trail in the night section (mouse only)
+  if (!still && fine) {
+    let lx = 0, ly = 0, lt = 0;
+    $(".night").addEventListener("pointermove", e => {
+      const now = performance.now();
+      if (now - lt < 35 || Math.hypot(e.clientX - lx, e.clientY - ly) < 16) return;
+      lt = now; lx = e.clientX; ly = e.clientY;
+      spark(e.clientX, e.clientY, Math.random() * 30 - 15, 18 + Math.random() * 22, 8 + Math.random() * 9, 750);
+    });
+  }
+
+  // the tape: steady drift, pushed by how fast you scroll, turns with scroll direction
+  const tape = $(".tape"), track = $(".tape-track");
+  if (!still && tape) {
+    let x = 0, push = 0, dir = 1, lastY = scrollY, on = false, hover = false, half = 0;
+    const measure = () => { half = track.scrollWidth / 2; };
+    measure(); addEventListener("resize", measure);
+    tape.addEventListener("pointerenter", () => hover = true);
+    tape.addEventListener("pointerleave", () => hover = false);
+    addEventListener("scroll", () => {
+      const d = scrollY - lastY; lastY = scrollY;
+      if (d) dir = d > 0 ? 1 : -1;
+      push = Math.max(-40, Math.min(40, push + d * 0.12));
+    }, { passive: true });
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) requestAnimationFrame(step); }).observe(tape);
+    let prev = 0;
+    function step(t) {
+      if (!on) return;
+      const dt = Math.min(48, prev ? t - prev : 16); prev = t;
+      push *= 0.9;
+      if (!hover) x -= (0.045 * dt) * dir + push * (dt / 16);
+      if (half) { x %= half; if (x > 0) x -= half; }
+      track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+      requestAnimationFrame(step);
+    }
+  }
+
+  // test egg: wobble, then a rarity with rolling odds
+  const RAR = [  // [name, weight, odds, colour]
+    ["Common", 46, 3, "oklch(0.8 0.02 270)"], ["Rare", 27, 40, "oklch(0.78 0.07 240)"],
+    ["Epic", 15, 900, "oklch(0.72 0.14 305)"], ["Legendary", 8, 25000, "oklch(0.82 0.15 75)"],
+    ["Mythic", 3.4, 1200000, "oklch(0.68 0.2 15)"], ["Secret", 0.6, 4810000000, "oklch(0.9 0.175 100)"]];
+  const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : Math.round(n).toLocaleString("en");
+  const btn = $(".egg-btn"), out = $(".egg-out");
+  if (btn) btn.addEventListener("click", () => {
+    btn.disabled = true; btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+    out.classList.remove("pop"); out.textContent = "Hatching…";
+    let pick = Math.random() * 100, r = RAR[0];
+    for (const x of RAR) { if ((pick -= x[1]) < 0) { r = x; break; } }
+    setTimeout(() => {
+      const rare = r[2] >= 900;
+      out.innerHTML = `<span class="rar" style="--rc:${r[3]}">${r[0]}</span><span class="odds">1 in <b>0</b></span><span>${rare ? "Buzz would post this one!" : "Too common, Buzz skips it."}</span>`;
+      out.classList.add("pop");
+      const b = out.querySelector(".odds b"), t0 = performance.now(), D = still ? 0 : 750;
+      const roll = t => {
+        const k = D ? Math.min(1, (t - t0) / D) : 1, e = 1 - Math.pow(1 - k, 4);
+        b.textContent = fmt(Math.max(1, r[2] * e));
+        if (k < 1) requestAnimationFrame(roll); else b.textContent = fmt(r[2]);
+      };
+      requestAnimationFrame(roll);
+      if (rare) { const bb = btn.getBoundingClientRect(); burst(bb.left + 24, bb.top + bb.height / 2, r[2] >= 25000 ? 22 : 12); }
+      btn.disabled = false;
+    }, still ? 0 : 900);
+  });
+
+  // rotating word in the last headline
+  const rot = $(".rot");
+  if (rot && !still) {
+    const words = $$("span", rot); let i = 0;
+    setInterval(() => {
+      const cur = words[i]; i = (i + 1) % words.length; const nxt = words[i];
+      cur.classList.remove("on"); cur.classList.add("out");
+      nxt.classList.remove("out"); nxt.classList.add("on");
+      setTimeout(() => cur.classList.remove("out"), 650);
+    }, 2400);
+  }
+
+  // giant wordmark: one span per letter, they light up under the mouse
+  const wm = $(".wordmark");
+  if (wm) {
+    wm.innerHTML = [...wm.textContent].map(c => c === " " ? " " : `<span>${c}</span>`).join("");
+    if (!still) $$("span", wm).forEach(l => l.addEventListener("pointerenter", () => {
+      l.classList.add("lit"); clearTimeout(l._t); l._t = setTimeout(() => l.classList.remove("lit"), 500);
+    }));
   }
 })();
 </script>
