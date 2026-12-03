@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetUniverse Tracker · Pets Universe Discord Bot for Roblox clans</title>
+<meta name="description" content="Free Discord bot for Pets Universe on Roblox. Posts rare hatches within a minute, hourly clan war standings and rubies reports as picture cards in your server. Set up with slash commands.">
+<link rel="canonical" href="https://sadecebar.github.io/petuniverse-tracker/">
+<meta name="theme-color" content="#f2dc1f">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PetUniverse Tracker">
+<meta property="og:title" content="PetUniverse Tracker · the Pets Universe Discord bot">
+<meta property="og:description" content="Rare hatches, clan war standings and rubies from Pets Universe (Roblox), posted as picture cards in your Discord server. Free.">
+<meta property="og:url" content="https://sadecebar.github.io/petuniverse-tracker/">
+<meta property="og:image" content="https://sadecebar.github.io/petuniverse-tracker/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Buzz the bee next to the words PetUniverse Tracker, a Discord bot for Pets Universe">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "PetUniverse Tracker",
+      "alternateName": ["Pets Universe Discord bot", "Pet Universe tracker"],
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Discord",
+      "description": "Free Discord bot for the Roblox game Pets Universe. Posts rare hatches, hourly clan war standings and rubies reports as picture cards.",
+      "url": "https://sadecebar.github.io/petuniverse-tracker/",
+      "image": "https://sadecebar.github.io/petuniverse-tracker/assets/og.png",
+      "installUrl": "https://discord.com/oauth2/authorize?client_id=1577741851954520114",
+      "sameAs": ["https://github.com/sadecebar/petuniverse-tracker"],
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Is PetUniverse Tracker free?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no premium version and no voting to unlock things. It runs on a home PC, so it can be offline now and then."}},
+        {"@type": "Question", "name": "Which game is it for?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Pets Universe on Roblox (some people search for it as Pet Universe). It reads the game's public stats from petsuniverse.org."}},
+        {"@type": "Question", "name": "Is it made by the Pets Universe developers?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. It is a fan project and is not affiliated with Roblox or the makers of Pets Universe."}},
+        {"@type": "Question", "name": "Can I track one player instead of a whole clan?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use /hatches add-player for one player's rare hatches and /rubies add-player for one player's rubies."}},
+        {"@type": "Question", "name": "Who gets pinged?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Only people who linked their own Roblox account with /link. Nobody else is pinged."}},
+        {"@type": "Question", "name": "What permissions does it need?",
+         "acceptedAnswer": {"@type": "Answer", "text": "The person setting it up needs the Manage Server permission. The bot needs to be able to send messages and attach files in the channels you pick."}}
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+:root{
+  --sun: oklch(0.9 0.175 100);
+  --sun-2: oklch(0.86 0.17 92);
+  --honey: oklch(0.78 0.16 78);
+  --honey-deep: oklch(0.6 0.14 60);
+  --ink: oklch(0.2 0.045 285);
+  --ink-soft: oklch(0.38 0.05 285);
+  --night: oklch(0.23 0.075 285);
+  --night-2: oklch(0.29 0.1 288);
+  --cream: oklch(0.975 0.018 95);
+  --paper: oklch(0.96 0.035 92);
+  --on-night: oklch(0.95 0.02 95);
+  --on-night-soft: oklch(0.82 0.04 285);
+  --ruby: oklch(0.6 0.21 25);
+  --steel: oklch(0.78 0.07 240);
+  --sparkle: oklch(0.9 0.11 92);
+  --blurple: oklch(0.58 0.2 275);
+  --discord: oklch(0.29 0.012 270);
+  --discord-2: oklch(0.25 0.01 270);
+
+  --display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --line: 3px;
+  --r: 18px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wrap: min(1180px, 100% - clamp(2rem, 6vw, 5rem));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--body);font-size:clamp(1rem,0.96rem + 0.2vw,1.125rem);line-height:1.6;color:var(--ink);background:var(--paper)}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:var(--wrap);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--blurple);outline-offset:3px;border-radius:6px}
+
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.02;letter-spacing:0.005em;margin:0}
+h1{font-size:clamp(2.7rem,1.4rem + 5.2vw,5.6rem)}
+h2{font-size:clamp(2.1rem,1.3rem + 3.2vw,3.7rem)}
+h3{font-size:clamp(1.65rem,1.2rem + 1.6vw,2.4rem)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:.6em;font:700 1.08rem/1 var(--body);text-decoration:none;
+  padding:1em 1.45em;border:var(--line) solid var(--ink);border-radius:16px;cursor:pointer;
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.btn-main{background:var(--ink);color:var(--sun);box-shadow:5px 5px 0 var(--honey-deep)}
+.btn-main:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--honey-deep)}
+.btn-main:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--honey-deep)}
+.btn-alt{background:var(--cream);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.btn-alt:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.btn-alt:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn svg{width:1.15em;height:1.15em;flex:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background-color:var(--sun);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 48l-28 16M56 48l28 16' fill='none' stroke='%23c9a10022' stroke-width='2'/%3E%3C/svg%3E");
+  overflow:hidden}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.2rem}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;font-family:var(--display);font-size:1.35rem}
+.brand img{width:46px;height:46px;border-radius:13px;border:var(--line) solid var(--ink)}
+.nav-links{display:flex;align-items:center;gap:1.4rem;font-weight:700}
+.nav-links a:not(.btn){text-decoration:none;border-bottom:2px solid transparent}
+.nav-links a:not(.btn):hover{border-color:var(--ink)}
+.nav .btn{padding:.7em 1.05em;font-size:.95rem;box-shadow:4px 4px 0 var(--honey-deep)}
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,4.5rem);
+  align-items:center;padding-block:clamp(2rem,5vw,4rem) clamp(4.5rem,8vw,7rem)}
+.tag{display:inline-block;font-weight:700;font-size:.92rem;letter-spacing:.01em;background:var(--cream);
+  border:var(--line) solid var(--ink);border-radius:999px;padding:.35em .95em;box-shadow:3px 3px 0 var(--ink);
+  transform:rotate(-2deg);margin-bottom:1.4rem}
+.hero h1{max-width:12ch;font-size:clamp(2.6rem,1.3rem + 4.4vw,5rem)}
+.hero h1 em{font-style:normal;color:var(--cream);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;
+  text-shadow:4px 4px 0 var(--ink);white-space:nowrap}
+.lede{font-size:clamp(1.08rem,1rem + .45vw,1.3rem);max-width:36ch;margin:1.4rem 0 2rem;color:var(--ink-soft)}
+.lede strong{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:1rem 1.2rem;align-items:center}
+.small{font-size:.9rem;color:var(--ink-soft);margin-top:1.1rem}
+
+/* the Discord message */
+.stage{position:relative}
+.dc{position:relative;margin:0;background:var(--discord);color:oklch(0.9 0.01 270);border:var(--line) solid var(--ink);
+  border-radius:var(--r);padding:1rem 1.1rem 1.15rem;box-shadow:10px 10px 0 var(--ink);transform:rotate(1.6deg)}
+.dc-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem;font-size:.95rem}
+.dc-head img{width:40px;height:40px;border-radius:50%}
+.dc-name{font-weight:700;color:oklch(0.96 0.01 270);white-space:nowrap}
+.dc-app{font-size:.66rem;font-weight:700;background:var(--blurple);color:#fff;border-radius:4px;padding:.15em .4em;letter-spacing:.04em}
+.dc-time{color:oklch(0.7 0.01 270);font-size:.8rem}
+.dc-body{margin-left:52px}
+.dc-body p{margin:0 0 .6rem;font-size:.95rem}
+.dc-body .ping{background:oklch(0.45 0.12 275 / .45);color:oklch(0.88 0.07 275);border-radius:4px;padding:0 .2em;font-weight:500}
+.dc-body img{border-radius:10px}
+.buzz{position:absolute;width:clamp(96px,11vw,138px);top:clamp(-3.2rem,-4vw,-2rem);right:clamp(-1rem,-1.5vw,-.5rem);
+  border-radius:28px;border:var(--line) solid var(--ink);box-shadow:5px 5px 0 var(--ink);transform:rotate(9deg);
+  animation:hover 5s var(--ease) infinite alternate}
+@keyframes hover{to{transform:rotate(4deg) translateY(-10px)}}
+
+/* ---------- honey drip into the night ---------- */
+.drip{display:block;width:100%;height:clamp(48px,7vw,96px);background:var(--night);margin-top:-1px}
+
+/* ---------- the cards ---------- */
+.night{position:relative;background:radial-gradient(1200px 600px at 85% 10%,var(--night-2),transparent 70%),var(--night);
+  color:var(--on-night);padding-block:clamp(2.5rem,6vw,5rem) clamp(5rem,9vw,8rem);overflow:hidden}
+.night .wrap{position:relative}
+.night-intro{max-width:40ch;margin-bottom:clamp(3rem,7vw,6rem)}
+.night-intro p{color:var(--on-night-soft);font-size:1.12rem;margin:1rem 0 0}
+.spark{position:absolute;width:var(--s,26px);color:var(--sparkle);animation:twinkle 3.4s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.feat + .feat{margin-top:clamp(4.5rem,10vw,8.5rem)}
+.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.feat.flip .feat-text{order:2}
+.sticker{display:inline-block;font-family:var(--display);font-size:1.15rem;color:var(--ink);background:var(--c);
+  border:var(--line) solid var(--ink);border-radius:12px;padding:.25em .75em;box-shadow:3px 3px 0 var(--ink);
+  transform:rotate(-3deg);margin-bottom:1.1rem}
+.feat h3{margin-bottom:1rem}
+.feat-text p{color:var(--on-night-soft);margin:0 0 1rem;max-width:44ch}
+.feat-text p strong{color:var(--on-night)}
+.facts{list-style:none;padding:0;margin:1.4rem 0 0;display:flex;flex-wrap:wrap;gap:.55rem}
+.facts li{font-size:.9rem;font-weight:500;border:2px solid oklch(0.5 0.08 285);border-radius:999px;padding:.3em .8em;color:var(--on-night)}
+.shot{margin:0;filter:drop-shadow(10px 10px 0 var(--c));transform:rotate(var(--rot,-1.2deg))}
+.shot img{border-radius:14px}
+.hatch{--c:var(--sun)}
+.war{--c:var(--steel);--rot:1.1deg}
+.rubies{--c:var(--ruby)}
+
+/* ---------- setup ---------- */
+.setup{background:var(--paper);padding-block:clamp(4.5rem,9vw,7.5rem)}
+.setup-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem;margin-bottom:clamp(2.5rem,5vw,4rem)}
+.setup-head p{margin:0;max-width:34ch;color:var(--ink-soft)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(2rem,4vw,3.5rem);position:relative}
+.steps::before{content:"";position:absolute;left:2.4rem;right:2.4rem;top:2.6rem;border-top:3px dashed oklch(0.75 0.08 80);z-index:0}
+.steps li{position:relative;z-index:1}
+.num{display:grid;place-items:center;width:5.2rem;height:5.2rem;font-family:var(--display);font-size:2.9rem;line-height:1;
+  background:var(--sun);border:var(--line) solid var(--ink);border-radius:50%;box-shadow:4px 4px 0 var(--ink);margin-bottom:1.3rem}
+.steps li:nth-child(2) .num{transform:rotate(-6deg)}
+.steps li:nth-child(3) .num{transform:rotate(5deg)}
+.steps h3{font-size:clamp(1.45rem,1.2rem + .8vw,1.8rem);margin-bottom:.6rem}
+.steps p{margin:0 0 .9rem;color:var(--ink-soft)}
+.cmds{display:grid;gap:.5rem;justify-items:start}
+.cmd{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35rem;background:var(--discord);color:oklch(0.93 0.01 270);
+  border-radius:10px;padding:.45em .7em;font-size:.9rem;font-weight:500}
+.cmd b{color:#fff}
+.cmd span{background:var(--discord-2);border-radius:6px;padding:.05em .45em;color:oklch(0.82 0.02 270)}
+.cmd span i{font-style:normal;color:oklch(0.7 0.02 270)}
+
+/* ---------- faq ---------- */
+.faq{background:var(--cream);border-top:var(--line) solid var(--ink);padding-block:clamp(4.5rem,9vw,7rem)}
+.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.faq h2{position:sticky;top:2rem}
+details{border-bottom:2px solid oklch(0.85 0.03 90)}
+details:first-child{border-top:2px solid oklch(0.85 0.03 90)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;
+  padding:1.15rem 0;font-weight:700;font-size:1.12rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--display);font-size:1.7rem;line-height:1;flex:none;width:2.2rem;height:2.2rem;
+  display:grid;place-items:center;border:var(--line) solid var(--ink);border-radius:50%;background:var(--sun);
+  transition:transform .3s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 1.3rem;max-width:62ch;color:var(--ink-soft)}
+code{font-family:var(--body);font-weight:700;color:var(--ink);background:oklch(0.93 0.04 92);border-radius:5px;padding:.05em .35em}
+
+/* ---------- last call ---------- */
+.last{background:var(--sun);border-top:var(--line) solid var(--ink);padding-block:clamp(4rem,8vw,6.5rem);overflow:hidden}
+.last-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.last img{width:clamp(150px,20vw,240px);border-radius:44px;border:var(--line) solid var(--ink);box-shadow:8px 8px 0 var(--ink);transform:rotate(-5deg)}
+.last h2{max-width:16ch;margin-bottom:1.6rem}
+
+footer{background:var(--ink);color:var(--on-night-soft);font-size:.9rem;padding-block:2.2rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between}
+footer p{margin:0;max-width:62ch}
+footer a{color:var(--on-night);font-weight:700}
+
+/* ---------- small screens ---------- */
+@media (max-width: 860px){
+  .nav-links a:not(.btn){display:none}
+  .hero-grid,.feat,.feat.flip,.faq-grid{grid-template-columns:minmax(0,1fr)}
+  .feat.flip .feat-text{order:0}
+  .stage{margin-top:1.5rem}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .steps::before{left:2.6rem;right:auto;top:2rem;bottom:2rem;border-top:0;border-left:3px dashed oklch(0.75 0.08 80)}
+  .steps li{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:0 1.2rem}
+  .steps .num{grid-row:span 3}
+  .faq h2{position:static}
+  .last-grid{grid-template-columns:minmax(0,1fr)}
+  .spark.l{display:none}
+}
+@media (max-width: 480px){
+  .dc-body{margin-left:0}
+  .dc-time{display:none}
+  .buzz{width:84px;border-radius:20px;top:-2.6rem;right:-.4rem}
+  .brand span{display:none}
+  .btn{width:100%;justify-content:center}
+  .nav .btn{width:auto}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <nav class="nav wrap" aria-label="Main">
+    <a class="brand" href="./"><img src="assets/icon-192.png" alt="" width="46" height="46"><span>PetUniverse Tracker</span></a>
+    <div class="nav-links">
+      <a href="#cards">The cards</a>
+      <a href="#setup">Setup</a>
+      <a href="https://github.com/sadecebar/petuniverse-tracker">GitHub</a>
+      <a class="btn btn-main" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">Add to Discord</a>
+    </div>
+  </nav>
+
+  <div class="hero-grid wrap">
+    <div>
+      <p class="tag">Free Discord bot for Pets Universe on Roblox</p>
+      <h1>Your clan's <em>Pets Universe</em> news, in Discord.</h1>
+      <p class="lede">Buzz watches the game day and night. When a clan member hatches a rare pet, a picture card lands in your server <strong>within a minute</strong>. War standings and rubies arrive <strong>every hour</strong>.</p>
+      <div class="cta">
+        <a class="btn btn-main" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+          Add to your server
+        </a>
+        <a class="btn btn-alt" href="#cards">See the cards</a>
+      </div>
+      <p class="small">Free. Set up with slash commands in about a minute.</p>
+    </div>
+
+    <div class="stage">
+      <figure class="dc">
+        <div class="dc-head">
+          <img src="assets/icon-192.png" alt="" width="40" height="40">
+          <span class="dc-name">PetUniverse Tracker</span><span class="dc-app">APP</span>
+          <span class="dc-time">Today at 19:02</span>
+        </div>
+        <div class="dc-body">
+          <p><span class="ping">@Buzzy</span> you hatched something rare!</p>
+          <img src="assets/hatch.webp" alt="Hatch card: Buzzy hatched a Secret Golden Turkey Titan, with its value, how many exist, the odds and the player's luck" width="1000" height="503" fetchpriority="high">
+        </div>
+      </figure>
+      <img class="buzz" src="assets/buzz.webp" alt="Buzz the bee, the bot's mascot" width="320" height="320">
+    </div>
+  </div>
+</header>
+
+<svg class="drip" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+  <path transform="translate(0 5)" fill="oklch(0.2 0.045 285)" d="M0 0H1440V28C1400 28 1392 58 1368 58C1344 58 1340 28 1300 28H1120C1090 28 1086 78 1060 78C1034 78 1030 28 1000 28H760C730 28 726 64 702 64C678 64 674 28 644 28H420C392 28 388 84 362 84C336 84 332 28 304 28H140C116 28 112 52 92 52C72 52 68 28 44 28H0Z"/>
+  <path fill="oklch(0.9 0.175 100)" d="M0 0H1440V28C1400 28 1392 58 1368 58C1344 58 1340 28 1300 28H1120C1090 28 1086 78 1060 78C1034 78 1030 28 1000 28H760C730 28 726 64 702 64C678 64 674 28 644 28H420C392 28 388 84 362 84C336 84 332 28 304 28H140C116 28 112 52 92 52C72 52 68 28 44 28H0Z"/>
+</svg>
+
+<main>
+  <section class="night" id="cards" aria-labelledby="cards-title">
+    <svg class="spark l" style="top:6%;left:6%;--s:30px" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z"/></svg>
+    <svg class="spark" style="top:30%;right:4%;--s:22px;--d:1.1s" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z"/></svg>
+    <svg class="spark l" style="top:58%;left:3%;--s:18px;--d:2s" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z"/></svg>
+    <svg class="spark" style="bottom:7%;right:12%;--s:34px;--d:.6s" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z"/></svg>
+
+    <div class="wrap">
+      <div class="night-intro">
+        <h2 id="cards-title">Three kinds of cards</h2>
+        <p>Every post is a picture, so it looks the same on a phone and a PC. Turn on one, two or all three.</p>
+      </div>
+
+      <article class="feat hatch">
+        <div class="feat-text">
+          <span class="sticker">🥚 Rare hatches</span>
+          <h3>Live, within a minute</h3>
+          <p>Follow a whole clan or a single player. Every rare pet they hatch becomes a card with its <strong>value, how many exist, the odds</strong> and the player's luck.</p>
+          <p>Players can <code>/link</code> their Roblox account to get pinged on their own hatches. Nobody else gets pinged.</p>
+          <ul class="facts"><li>Clans or single players</li><li>Pings only if you link</li></ul>
+        </div>
+        <figure class="shot"><img src="assets/hatch.webp" alt="Rare hatch card for a Secret Golden Turkey Titan" width="1000" height="503" loading="lazy"></figure>
+      </article>
+
+      <article class="feat war flip">
+        <div class="feat-text">
+          <span class="sticker">⚔️ Clan war</span>
+          <h3>Who carried this hour</h3>
+          <p>Each hour your clan gets one card: what every member earned in war points <strong>this hour and today</strong>, the clan total and its place in the season, with ▲▼ when it moves.</p>
+          <p>When a war ends, a <strong>final result</strong> card is posted. The bot stays quiet during the break and starts again with the next war.</p>
+          <ul class="facts"><li>Every hour</li><li>Up to 5 clans per server</li><li>Final result card</li></ul>
+        </div>
+        <figure class="shot"><img src="assets/war.webp" alt="Clan war card for the clan Honey Hive, with every member's war points this hour and today" width="1200" height="980" loading="lazy"></figure>
+      </article>
+
+      <article class="feat rubies">
+        <div class="feat-text">
+          <span class="sticker">💎 Rubies</span>
+          <h3>Who's farming, who's giving</h3>
+          <p>Rubies earned per hour, rubies earned today and rubies donated to the clan today, for every member, with the clan's donation total at the top.</p>
+          <p>Each clan gets <strong>its own picture</strong>, posted every 1 to 24 hours. You pick how often.</p>
+          <ul class="facts"><li>Every 1 to 24 h</li><li>One picture per clan</li></ul>
+        </div>
+        <figure class="shot"><img src="assets/rubies.webp" alt="Rubies card for the clan Honey Hive, with rubies per hour, today and donated for each member" width="1200" height="741" loading="lazy"></figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <div class="setup-head">
+        <h2 id="setup-title">Set up in a minute</h2>
+        <p>No website login and no config files. Everything is a slash command in your own server.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Invite the bot</h3>
+          <p>Pick your server on Discord's page. You need the <strong>Manage Server</strong> permission there.</p>
+          <a class="btn btn-alt" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">Invite</a>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <h3>Add your clan</h3>
+          <p>Choose a channel for each kind of card.</p>
+          <div class="cmds">
+            <span class="cmd"><b>/hatches add-clan</b><span><i>clan:</i> Honey Hive</span><span><i>channel:</i> #hatches</span></span>
+            <span class="cmd"><b>/war add</b><span><i>clan:</i> Honey Hive</span><span><i>channel:</i> #clan-war</span></span>
+            <span class="cmd"><b>/rubies add-clan</b><span><i>clan:</i> Honey Hive</span><span><i>channel:</i> #rubies</span></span>
+          </div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <h3>See it work</h3>
+          <p>Every tracker has a <code>test</code> command that shows a card right away. Set <code>/timezone</code> so "today" matches your server.</p>
+          <div class="cmds"><span class="cmd"><b>/war test</b></span></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <h2 id="faq-title">Questions</h2>
+      <div>
+        <details open>
+          <summary>Is it free?</summary>
+          <p>Yes. There is no premium version and no voting to unlock things. It runs on a home PC, so it can be offline now and then.</p>
+        </details>
+        <details>
+          <summary>Which game is it for?</summary>
+          <p>Pets Universe on Roblox (some people search for it as Pet Universe). It reads the game's public stats from petsuniverse.org.</p>
+        </details>
+        <details>
+          <summary>Is it made by the Pets Universe developers?</summary>
+          <p>No. It is a fan project and is not affiliated with Roblox or the makers of Pets Universe.</p>
+        </details>
+        <details>
+          <summary>Can I track one player instead of a whole clan?</summary>
+          <p>Yes. Use <code>/hatches add-player</code> for one player's rare hatches and <code>/rubies add-player</code> for one player's rubies.</p>
+        </details>
+        <details>
+          <summary>Who gets pinged?</summary>
+          <p>Only people who linked their own Roblox account with <code>/link</code>. Nobody else is pinged.</p>
+        </details>
+        <details>
+          <summary>What permissions does it need?</summary>
+          <p>The person setting it up needs the Manage Server permission. The bot needs to be able to send messages and attach files in the channels you pick.</p>
+        </details>
+        <details>
+          <summary>Can I see the code?</summary>
+          <p>Yes, it's open source on <a href="https://github.com/sadecebar/petuniverse-tracker">GitHub</a> under the MIT license. You can also run your own copy.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="last" aria-labelledby="last-title">
+    <div class="wrap last-grid">
+      <img src="assets/buzz.webp" alt="" width="320" height="320" loading="lazy">
+      <div>
+        <h2 id="last-title">Let Buzz watch the game for your clan.</h2>
+        <a class="btn btn-main" href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+          Add to your server
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>A fan project. Not affiliated with Roblox or the makers of Pets Universe. Game data comes from the public petsuniverse.org site. Players and clans in the pictures are made up.</p>
+    <p><a href="https://github.com/sadecebar/petuniverse-tracker">Code on GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

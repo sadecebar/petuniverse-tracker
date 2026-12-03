@@ -1,5 +1,12 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="PetUniverse Tracker" width="100%">
+  <img src="docs/images/banner.png" alt="PetUniverse Tracker, a Discord bot for Pets Universe on Roblox" width="100%">
+</p>
+
+<h1 align="center">PetUniverse Tracker</h1>
+
+<p align="center">
+  <b>The free Discord bot for <i>Pets Universe</i> on Roblox</b><br>
+  Rare hatch tracker · clan war tracker · rubies tracker, posted as picture cards in your server
 </p>
 
 <p align="center">
@@ -14,11 +21,14 @@
   <a href="https://discord.com/oauth2/authorize?client_id=1577741851954520114">
     <img alt="Add to Discord" src="https://img.shields.io/badge/Add%20to%20your%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="44">
   </a>
+  <a href="https://sadecebar.github.io/petuniverse-tracker/">
+    <img alt="Website" src="https://img.shields.io/badge/Website-f2dc1f?style=for-the-badge&logoColor=black" height="44">
+  </a>
 </p>
 
 > **Meet Buzz.** 🐝 Buzz is the bee on the logo. Buzz watches a Roblox pet game all day and all night. When someone in your clan hatches a one‑in‑a‑billion pet, the war ranking moves or the rubies pile up, Buzz draws a picture card and posts it in your Discord server, usually within a minute.
 
-**PetUniverse Tracker** is a public Discord bot for the Roblox game *Pets Universe*. Server admins set everything up with slash commands. There are no config files and no restarts. It's used by several Discord communities and runs 24/7 on a home PC.
+**PetUniverse Tracker** is a public Discord bot for the Roblox game *Pets Universe* (some people search for it as *Pet Universe*). Server admins set everything up with slash commands. There are no config files and no restarts. It's used by several Discord communities and runs 24/7 on a home PC.
 
 ## ➕ Add it to your server
 

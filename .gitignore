@@ -10,3 +10,6 @@ venv/
 *.sqlite3-*
 *.log
 data/
+# design notes for the website (local only)
+PRODUCT.md
+DESIGN.md
