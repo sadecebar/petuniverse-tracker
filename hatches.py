@@ -47,7 +47,7 @@ async def card_png(h, tag="NEW HATCH"):
         "display": h.get("display") or h.get("name"), "username": h.get("name"),
         "avatar": avatar, "egg": h.get("source"),
         "eggs_opened": hatchcard.short(h.get("opened")) if h.get("opened") else None,
-        "pet_icon": h.get("icon"),
+        "pet_icon": h.get("icon"), "pet": h.get("pet"),
     }
     return await render.render(hatchcard.build_land(c), width=1040, card_width=1000)
 
