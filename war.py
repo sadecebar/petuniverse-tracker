@@ -16,6 +16,7 @@ import clancard as cc
 import db
 import pu
 import render
+import warboard
 
 log = logging.getLogger("war")
 KEEP = 60  # snapshots per clan (2.5 days of hours)
@@ -247,6 +248,7 @@ class WarTracker:
         if phase(b) in ("before", "ended"):  # between wars: nothing to post
             STATUS["last_round"] = time.time()
             return
+        warboard.record(season, b)  # the whole ranking, for the trend picture
         by_clan = {}
         for r in rows:
             by_clan.setdefault(r["clan_id"], []).append(r)
@@ -266,6 +268,10 @@ class WarTracker:
                     await post(self.bot, g["channel_id"], png, f"⚔️ **{c['name']}** {summary}", cur["t"])
                     db.log_post(g["guild_id"], g["channel_id"], "⚔️ war",
                                 f"{c['name']} #{cur.get('rank') or '?'}" + (f" · top: {summary}" if summary else ""), png)
+                    tpng = await warboard.make_png(g["guild_id"], c, cur["t"])  # 2nd picture: the last 24 hours
+                    if tpng:
+                        await post(self.bot, g["channel_id"], tpng, "", cur["t"])
+                        db.log_post(g["guild_id"], g["channel_id"], "📈 war trend", c["name"], tpng)
                 except Exception as ex:
                     log.warning("war post to %s failed: %s", g["guild_id"], str(ex)[:150])
                     db.put(f"err:{g['guild_id']}", f"war post failed: {str(ex)[:150]}")
@@ -436,6 +442,12 @@ def setup(bot):
             else:
                 await i.followup.send(f"{note}\n⚔️ **{c['name']}** {summary}")
             db.log_post(i.guild_id, i.channel_id, "🧪 war test", c["name"], png)
+            tpng = await warboard.make_png(i.guild_id, c, tag="🧪 TEST")
+            if tpng:
+                await i.followup.send(file=discord.File(io.BytesIO(tpng), "war-trend.png"))
+            else:
+                await i.followup.send("📈 The trend picture shows up once the bot has seen two hourly rounds of a war "
+                                      "(it starts with the war and grows to the last 24 hours).")
 
     test.autocomplete("clan")(ac_tracked)
 

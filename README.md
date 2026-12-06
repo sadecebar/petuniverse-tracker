@@ -55,6 +55,8 @@ Add a whole clan or a single player. Every rare pet they hatch is posted as a ca
 ### ⚔️ Clan war, every hour
 Each hour every clan gets one card: what each member earned in war points, the clan's total, and its place in the season (with ▲/▼ movement). Up to 5 clans per server. The bot reads the war's schedule from the site: at the end it posts a **final result** card, stays quiet during the break and starts again when the next war begins.
 
+Right after it comes a **second picture**: the clan's earnings this hour, a graph of the last 24 hours against the clans next to it, hourly points, and who is closing in or pulling away. It starts with each war and grows to a full day.
+
 <p align="center"><img src="docs/images/war-card.png" alt="Clan war card" width="90%"></p>
 
 ### 💎 Rubies, per clan
