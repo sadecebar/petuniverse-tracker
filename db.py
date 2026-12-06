@@ -83,6 +83,7 @@ def forget_guild(gid):
     """The bot was removed from a server: drop everything of that server."""
     for t in ("hatch_clans", "hatch_players", "links", "war", "rubies", "rubies_targets", "posts", "cmds"):
         x(f"DELETE FROM {t} WHERE guild_id=?", gid)
+    x("DELETE FROM kv WHERE k=?", f"war_trend:{gid}")
 
 
 POSTS_KEEP_S = 12 * 3600  # the dashboard shows the last 12 hours; older entries are deleted

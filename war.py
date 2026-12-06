@@ -268,7 +268,7 @@ class WarTracker:
                     await post(self.bot, g["channel_id"], png, f"⚔️ **{c['name']}** {summary}", cur["t"])
                     db.log_post(g["guild_id"], g["channel_id"], "⚔️ war",
                                 f"{c['name']} #{cur.get('rank') or '?'}" + (f" · top: {summary}" if summary else ""), png)
-                    tpng = await warboard.make_png(g["guild_id"], c, cur["t"])  # 2nd picture: the last 24 hours
+                    tpng = await warboard.make_png(g["guild_id"], c, cur["t"]) if trend_on(g["guild_id"]) else None  # 2nd picture
                     if tpng:
                         await post(self.bot, g["channel_id"], tpng, "", cur["t"])
                         db.log_post(g["guild_id"], g["channel_id"], "📈 war trend", c["name"], tpng)
@@ -324,6 +324,11 @@ class WarTracker:
 MAX_CLANS = 5  # war clans per server
 
 
+def trend_on(gid):
+    """The second picture (last 24 hours) is on by default; /war trend turns it off per server."""
+    return db.get(f"war_trend:{gid}", True)
+
+
 def status_line(gid):
     rows = db.q("SELECT * FROM war WHERE guild_id=? ORDER BY clan_name", gid)
     if not rows:
@@ -332,6 +337,7 @@ def status_line(gid):
     clans = ", ".join(f"**{r['clan_name']}** → <#{r['channel_id']}>" for r in rows)
     ph = phase_text()
     return (f"⚔️ Clan war (every hour): {clans}" + (f" · last <t:{int(t)}:R>" if t else "") +
+            f" · 📈 trend picture {'on' if trend_on(gid) else 'off'}" +
             (f"\n   {'⏸️' if phase(db.get('war_battle')) != 'on' else '🟢'} {ph}" if ph else ""))
 
 
@@ -442,8 +448,10 @@ def setup(bot):
             else:
                 await i.followup.send(f"{note}\n⚔️ **{c['name']}** {summary}")
             db.log_post(i.guild_id, i.channel_id, "🧪 war test", c["name"], png)
-            tpng = await warboard.make_png(i.guild_id, c, tag="🧪 TEST")
-            if tpng:
+            tpng = await warboard.make_png(i.guild_id, c, tag="🧪 TEST") if trend_on(i.guild_id) else None
+            if not trend_on(i.guild_id):
+                await i.followup.send("📈 The trend picture is off on this server (`/war trend on` to turn it on).")
+            elif tpng:
                 await i.followup.send(file=discord.File(io.BytesIO(tpng), "war-trend.png"))
             else:  # no real history yet (no war running): show an example so the picture can be seen
                 ex = await warboard.make_example(i.guild_id, c)
@@ -456,6 +464,17 @@ def setup(bot):
                                           "(it starts with the war and grows to the last 24 hours).")
 
     test.autocomplete("clan")(ac_tracked)
+
+    @g.command(name="trend", description="Turn the second picture after each hourly card (last 24 hours graph) on or off")
+    @app_commands.describe(mode="on (the default) or off")
+    @app_commands.choices(mode=[app_commands.Choice(name="on", value="on"), app_commands.Choice(name="off", value="off")])
+    async def trend(i: discord.Interaction, mode: app_commands.Choice[str]):
+        on = mode.value == "on"
+        db.put(f"war_trend:{i.guild_id}", on)
+        await i.response.send_message(
+            "✅ The trend picture (last 24 hours, the clans next to yours) is **on**: it's posted right after each hourly card."
+            if on else "✅ The trend picture is **off**. Only the hourly member card is posted. `/war trend on` brings it back.",
+            ephemeral=True)
 
     bot.tree.add_command(g)
     return tracker

@@ -55,7 +55,7 @@ Add a whole clan or a single player. Every rare pet they hatch is posted as a ca
 ### ⚔️ Clan war, every hour
 Each hour every clan gets one card: what each member earned in war points, the clan's total, and its place in the season (with ▲/▼ movement). Up to 5 clans per server. The bot reads the war's schedule from the site: at the end it posts a **final result** card, stays quiet during the break and starts again when the next war begins.
 
-Right after it comes a **second picture**: the clan's earnings this hour, a graph of the last 24 hours against the clans next to it, hourly points, and who is closing in or pulling away. It starts with each war and grows to a full day.
+Right after it comes a **second picture**: the clan's earnings this hour, a graph of the last 24 hours against the clans next to it, hourly points, and who is closing in or pulling away. It starts with each war and grows to a full day. It is on by default; admins can turn it off with `/war trend off`.
 
 <p align="center"><img src="docs/images/war-card.png" alt="Clan war card" width="90%"></p>
 
@@ -90,6 +90,7 @@ A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. I
 | `/hatches remove-clan` · `remove-player` · `list` · `test` | admins | Manage the hatch tracker |
 | `/link roblox:<name>` · `/unlink` · `/links` | everyone | Get pinged when your own account hatches something rare |
 | `/war add` · `remove` · `list` · `test` | admins | Hourly war cards for up to 5 clans |
+| `/war trend on` · `off` | admins | The second picture after each hourly card (last 24 h graph), on by default |
 | `/rubies add-clan` · `add-player` · `remove` · `every` · `stop` · `test` | admins | Rubies pictures, every 1–24 h |
 | `/stats roblox:<name>` | everyone | A player's stats as one card |
 | `/warhistory roblox:<name>` | everyone | How a player placed in past clan wars (saved when each war ends) |
