@@ -58,6 +58,8 @@
          "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use /stats and a Roblox name. It shows the player's stats from petsuniverse.org as one card. Players who turned on Private Player Stats in the game stay hidden."}},
         {"@type": "Question", "name": "Can I see how a player did in past clan wars?",
          "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use /warhistory and a Roblox name. The site only shows the current war, so the bot saves the final standings of the top 50 clans when each war ends, starting with Clan War #3. Players outside those clans, with 0 points, or who changed clan right after the war are not in it."}},
+        {"@type": "Question", "name": "Can I turn off the second war picture?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. The trend picture after each hourly war card is on by default. An admin can turn it off with /war trend off and back on with /war trend on."}},
         {"@type": "Question", "name": "Who gets pinged?",
          "acceptedAnswer": {"@type": "Answer", "text": "Only people who linked their own Roblox account with /link. Nobody else is pinged."}},
         {"@type": "Question", "name": "What permissions does it need?",
@@ -196,6 +198,7 @@ h3{font-size:clamp(1.65rem,1.2rem + 1.6vw,2.4rem)}
 .rubies{--c:var(--ruby)}
 .stats{--c:oklch(0.72 0.14 295)}
 .whist{--c:var(--honey)}
+.trend{--c:var(--steel)}
 
 /* ---------- setup ---------- */
 .setup{background:var(--paper);padding-block:clamp(4.5rem,9vw,7.5rem)}
@@ -531,8 +534,8 @@ footer .wrap{align-items:center}
 
     <div class="wrap">
       <div class="night-intro reveal">
-        <h2 id="cards-title">Five kinds of cards</h2>
-        <p>Every post is a picture, so it looks the same on a phone and a PC. The first three post by themselves, so turn on one, two or all. Player stats and war history appear when someone asks.</p>
+        <h2 id="cards-title">Six kinds of cards</h2>
+        <p>Every post is a picture, so it looks the same on a phone and a PC. Hatches, clan war, trends and rubies post by themselves, so turn on what you want. Player stats and war history appear when someone asks.</p>
       </div>
 
       <article class="feat hatch">
@@ -556,13 +559,24 @@ footer .wrap{align-items:center}
           <h3>Who carried this hour</h3>
           <p>Each hour your clan gets one card: what every member earned in war points <strong>this hour and today</strong>, the clan total and its place in the season, with ▲▼ when it moves.</p>
           <p>When a war ends, a <strong>final result</strong> card is posted. The bot stays quiet during the break and starts again with the next war.</p>
-          <p>A <strong>second picture</strong> follows each hourly card: your clan's gain this hour, a graph of the <strong>last 24 hours</strong> against the clans next to you, and who is closing in or pulling away. It's on by default and one command (<code>/war trend off</code>) turns it off.</p>
           <ul class="facts"><li>Every hour</li><li>Up to 5 clans per server</li><li>Final result card</li></ul>
         </div>
         <figure class="shot reveal" style="--i:1"><img src="assets/war-1200.webp" srcset="assets/war-1200.webp 1200w, assets/war-2400.webp 2400w" sizes="(max-width: 860px) 92vw, 680px" alt="Clan war card for the clan Honey Hive, with every member's war points this hour and today" width="1200" height="980" loading="lazy"></figure>
       </article>
 
-      <article class="feat rubies">
+
+      <article class="feat trend">
+        <div class="feat-text reveal">
+          <span class="sticker">📈 Clan trends</span>
+          <h3>Gaining or losing?</h3>
+          <p>A <strong>second picture</strong> comes right after each hourly war card. It shows how your clan did this hour and draws the <strong>last 24 hours</strong> against the clans just above and below you.</p>
+          <p>Steeper line, faster climb. A table says who is <strong>closing in</strong>, who is <strong>pulling away</strong> and how far behind or ahead each clan is.</p>
+          <ul class="facts"><li>Last 24 hours</li><li>The clans next to you</li><li>On by default</li></ul>
+          <p style="margin-top:1.4rem">Not for you? <code>/war trend off</code> turns it off, and <code>/war trend on</code> brings it back.</p>
+        </div>
+        <figure class="shot reveal" style="--i:1"><img src="assets/trend-1200.webp" srcset="assets/trend-1200.webp 1200w, assets/trend-2400.webp 2400w" sizes="(max-width: 860px) 92vw, 680px" alt="Clan trend card for the clan Honey Hive, with a 24 hour graph against the clans next to it, points per hour and who is closing in" width="1200" height="916" loading="lazy"></figure>
+      </article>
+      <article class="feat rubies flip">
         <div class="feat-text reveal">
           <span class="sticker">💎 Rubies</span>
           <h3>Who's farming, who's giving</h3>
@@ -573,7 +587,7 @@ footer .wrap{align-items:center}
         <figure class="shot reveal" style="--i:1"><img src="assets/rubies-1200.webp" srcset="assets/rubies-1200.webp 1200w, assets/rubies-2400.webp 2400w" sizes="(max-width: 860px) 92vw, 680px" alt="Rubies card for the clan Honey Hive, with rubies per hour, today and donated for each member" width="1200" height="741" loading="lazy"></figure>
       </article>
 
-      <article class="feat stats flip">
+      <article class="feat stats">
         <div class="feat-text reveal">
           <span class="sticker">📈 Player stats</span>
           <h3>Look anyone up, in Discord</h3>
@@ -584,7 +598,7 @@ footer .wrap{align-items:center}
         <figure class="shot reveal" style="--i:1"><img src="assets/stats-1200.webp" srcset="assets/stats-1200.webp 1200w, assets/stats-2400.webp 2400w" sizes="(max-width: 860px) 92vw, 680px" alt="Player stats card for a player called Buzz, with total value, currencies, breakables, global rankings and masteries" width="1200" height="853" loading="lazy"></figure>
       </article>
 
-      <article class="feat whist">
+      <article class="feat whist flip">
         <div class="feat-text reveal">
           <span class="sticker">🏆 War history</span>
           <h3>How they placed, war after war</h3>
@@ -660,6 +674,10 @@ footer .wrap{align-items:center}
         <details>
           <summary>Can I see how a player did in past clan wars?</summary>
           <p>Yes. Use <code>/warhistory roblox:&lt;name&gt;</code>. The site only shows the current war, so the bot saves the final standings of the top 50 clans when each war ends (the first one saved is Clan War #3). Players outside those clans, with 0 points, or who changed clan right after the war aren't in it.</p>
+        </details>
+        <details>
+          <summary>Can I turn off the second war picture?</summary>
+          <p>Yes. The trend picture after each hourly war card is on by default. An admin can turn it off with <code>/war trend off</code> and back on with <code>/war trend on</code>.</p>
         </details>
         <details>
           <summary>Who gets pinged?</summary>

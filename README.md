@@ -57,6 +57,8 @@ Each hour every clan gets one card: what each member earned in war points, the c
 
 Right after it comes a **second picture**: the clan's earnings this hour, a graph of the last 24 hours against the clans next to it, hourly points, and who is closing in or pulling away. It starts with each war and grows to a full day. It is on by default; admins can turn it off with `/war trend off`.
 
+<p align="center"><img src="docs/images/trend-card.png" alt="Clan trend card" width="90%"></p>
+
 <p align="center"><img src="docs/images/war-card.png" alt="Clan war card" width="90%"></p>
 
 ### 💎 Rubies, per clan
