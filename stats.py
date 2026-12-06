@@ -1,4 +1,4 @@
-"""/stats player: a player's stats from petsuniverse.org as a picture, with page buttons."""
+"""/stats: a player's stats from petsuniverse.org as a picture, with page buttons."""
 import io
 import logging
 import time
@@ -48,7 +48,7 @@ class StatsView(discord.ui.View):
     async def flip(self, i: discord.Interaction, step):
         if i.user.id != self.owner_id:
             return await i.response.send_message("These pages belong to whoever ran the command. "
-                                                 "Use `/stats player` to look one up yourself.", ephemeral=True)
+                                                 "Use `/stats` to look one up yourself.", ephemeral=True)
         await i.response.defer()
         self.i = (self.i + step) % len(self.pg)
         png = await self.render_page()
@@ -73,18 +73,16 @@ class StatsView(discord.ui.View):
 
 
 def setup(bot):
-    g = app_commands.Group(name="stats", description="Look up stats from petsuniverse.org")
-
-    @g.command(name="player", description="A player's stats, like on the Pets Universe site")
+    @bot.tree.command(name="stats", description="A player's stats, like on the Pets Universe site")
     @app_commands.describe(roblox="The player's Roblox username (leave empty for your own, if you used /link)")
     @app_commands.checks.cooldown(1, 8.0, key=lambda i: i.user.id)
-    async def player(i: discord.Interaction, roblox: str = None):
+    async def stats_(i: discord.Interaction, roblox: str = None):
         await i.response.defer()
         name = (roblox or "").strip()
         if not name:
             row = db.q("SELECT username FROM links WHERE guild_id=? AND user_id=? LIMIT 1", i.guild_id or 0, i.user.id)
             if not row:
-                return await i.followup.send("Tell me whose stats: `/stats player roblox:<username>`. "
+                return await i.followup.send("Tell me whose stats: `/stats roblox:<username>`. "
                                              "(Or link your own account with `/link` and leave it empty.)")
             name = row[0]["username"]
         try:
@@ -113,5 +111,3 @@ def setup(bot):
         if not png:
             return await i.followup.send("Couldn't draw the picture, try again in a minute.")
         view.msg = await i.followup.send(file=discord.File(io.BytesIO(png), "stats.png"), view=view, wait=True)
-
-    bot.tree.add_command(g)

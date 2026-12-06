@@ -1,4 +1,4 @@
-"""The player stats picture for /stats player: same facts, labels and icons as the player page on
+"""The player stats picture for /stats: same facts, labels and icons as the player page on
 petsuniverse.org, split into pages (Overview, Rankings, Gameplay)."""
 import html
 import re
