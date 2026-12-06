@@ -16,7 +16,8 @@ import warhistcard
 
 log = logging.getLogger("warhistory")
 TOP_CLANS = 50      # the site's season ranking lists 50 clans
-WAIT_AFTER_END_S = 900  # let the site settle for a few minutes after the war ends
+STAGES_S = (900, 4500)  # saves: 15 min after the war ends (before players switch clans), and again after the
+                        # site's next hourly update (final points). A later save only adds or updates players.
 CHECK_EVERY_S = 600
 MAX_TRIES = 3       # a war is retried this often if the site only answered for part of the clans
 
@@ -43,13 +44,13 @@ async def archive(b):
     rec = db.get(f"war_archive:{b['id']}") or {}
     tries = int(rec.get("tries") or 0) + 1
     complete = ok >= len(clans) * 0.8
-    if players and (complete or tries >= MAX_TRIES):
+    saved = bool(players and (complete or tries >= MAX_TRIES))
+    if saved:
         con = db.con()
         con.execute("BEGIN")
         try:
-            con.execute("DELETE FROM war_results WHERE war_id=?", (b["id"],))
-            con.executemany(
-                "INSERT INTO war_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            con.executemany(  # replace per player: someone saved earlier who has since left a clan stays
+                "INSERT OR REPLACE INTO war_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 [(b["id"], b.get("name"), b["end"], int(x["m"]["u"]), x["m"].get("n"), x["m"].get("d"),
                   float(x["m"]["p"]), place, len(players), x["in_clan"], x["size"], x["c"]["id"], x["c"].get("name"),
                   x["c"].get("tag"), x["c"].get("rank_season"), float(x["c"].get("points") or 0))
@@ -58,9 +59,11 @@ async def archive(b):
         except Exception:
             con.execute("ROLLBACK")
             raise
-        log.info("war %s: saved %d players from %d/%d clans", b["id"], len(players), ok, len(clans))
-    db.put(f"war_archive:{b['id']}", {"at": time.time(), "settled": bool(b.get("settled")), "tries": tries,
-                                      "done": bool(players and (complete or tries >= MAX_TRIES)), "players": len(players)})
+        log.info("war %s: save %d done, %d players from %d/%d clans", b["id"], int(rec.get("n") or 0) + 1,
+                 len(players), ok, len(clans))
+    db.put(f"war_archive:{b['id']}", {"at": time.time(), "settled": bool(b.get("settled")),
+                                      "tries": 0 if saved else tries, "n": int(rec.get("n") or 0) + (1 if saved else 0),
+                                      "players": len(players)})
     return bool(players)
 
 
@@ -70,12 +73,14 @@ class Archiver:
 
     async def check(self):
         b = war.remember_battle(await pu.battle(max_age=CHECK_EVERY_S))
-        if war.phase(b) != "ended" or time.time() < b["end"] + WAIT_AFTER_END_S:
+        if war.phase(b) != "ended":
             return
         rec = db.get(f"war_archive:{b['id']}") or {}
-        if rec.get("done") and (rec.get("settled") or not b.get("settled")):
-            return  # saved already (again once the site marks the war settled, in case points moved)
-        await archive(b)
+        n = int(rec.get("n") or 0)
+        due = n < len(STAGES_S) and time.time() >= b["end"] + STAGES_S[n]
+        resettle = n >= len(STAGES_S) and b.get("settled") and not rec.get("settled")  # points may move at settling
+        if due or resettle:
+            await archive(b)
 
     async def run(self):
         await self.bot.wait_until_ready()
@@ -117,7 +122,8 @@ def setup(bot):
             have = ", ".join(r["war_name"] for r in saved) or "none yet"
             return await i.followup.send(
                 f"No saved war results for **{who}**. The bot saves how the top {TOP_CLANS} clans placed when each war "
-                f"ends (saved so far: {have}), so players outside those clans, or who earned 0 points, aren't in it.")
+                f"ends (saved so far: {have}). Players outside those clans, with 0 points, or who changed clan before the "
+                f"save aren't in it.")
         png = await render.render(warhistcard.build(hit, rows, avatar), width=800, card_width=760)
         if not png:
             return await i.followup.send("Couldn't draw the picture, try again in a minute.")
