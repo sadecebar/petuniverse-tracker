@@ -241,7 +241,7 @@ def _trend(r):
     return ("closing in on us", "bad") if d3 > 0 else ("falling behind", "good")
 
 
-def build_html(c, a, icons, tz, tag="⚔️ CLAN WAR"):
+def build_html(c, a, icons, tz, tag="⚔️ CLAN WAR", note=None):
     me = c["id"]
     a["me"] = me
     clans = a["clans"]
@@ -308,7 +308,7 @@ def build_html(c, a, icons, tz, tag="⚔️ CLAN WAR"):
  <div class="charts"><div class="panel"><h3>Points gained, you and the clans next to you</h3>{line_chart(a, colors, tags, tz)}</div>
   <div class="panel"><h3>Your points per hour</h3>{bar_chart(a, tz)}</div></div>
  <div class="close">{"".join(rows)}</div>
- <div class="foot"><span>Graph shows points gained since {e(f"{_tl(a['first_t'], tz):%H:%M}")}, so steeper lines are climbing faster</span><span>PetUniverse Tracker</span></div>
+ <div class="foot"><span>{e(note) if note else "Graph shows points gained since " + e(f"{_tl(a['first_t'], tz):%H:%M}") + ", so steeper lines are climbing faster"}</span><span>PetUniverse Tracker</span></div>
 </div>''', CSS)
 
 
@@ -322,3 +322,38 @@ async def make_png(gid, c, now=None, tag="⚔️ CLAN WAR"):
     ids += [int(a["clans"][r["id"]]["i"]) for r in a["rivals"] if (a["clans"].get(r["id"]) or {}).get("i")]
     icons = await pu.asset_icons(ids)
     return await render.render(build_html(c, a, icons, db.tz(gid), tag), width=1240, card_width=1200)
+
+
+def simulated_board(season, now=None):
+    """A made-up 24 hours of history ending at the clans' real points now, only for the /war test example."""
+    import random
+    now = now or time.time()
+    rnd = random.Random(int(now // 3600))
+    ranked = sorted(season, key=lambda c: -float(c.get("points") or 0))
+    pts = {c["id"]: float(c.get("points") or 0) for c in ranked}
+    rate = {k: v / 168 for k, v in pts.items()}  # about a week of war
+    es = []
+    for h in range(25):
+        es.append({"t": now - h * 3600, "c": {k: [0, v] for k, v in pts.items()}})
+        for k in pts:
+            pts[k] = max(0.0, pts[k] - rate[k] * rnd.uniform(0.45, 1.7))
+    es.reverse()
+    for x in es:
+        for n, k in enumerate(sorted(x["c"], key=lambda k: -x["c"][k][1]), 1):
+            x["c"][k][0] = n
+    return {"war": "EXAMPLE", "e": es,
+            "clans": {c["id"]: {"n": c.get("name"), "g": c.get("tag"), "i": c.get("icon")} for c in ranked}}
+
+
+async def make_example(gid, c):
+    """The trend picture with simulated history, for /war test when no war has history yet."""
+    season = await pu.season_clans()
+    board = simulated_board(season)
+    a = analyse(c["id"], board["e"][-1]["t"], board)
+    if not a:
+        return None
+    ids = [int(c["icon"])] if c.get("icon") else []
+    ids += [int(board["clans"][r["id"]]["i"]) for r in a["rivals"] if board["clans"][r["id"]].get("i")]
+    icons = await pu.asset_icons(ids)
+    note = "EXAMPLE: the history in this picture is simulated. Real pictures use the war's real history."
+    return await render.render(build_html(c, a, icons, db.tz(gid), "🧪 EXAMPLE", note), width=1240, card_width=1200)

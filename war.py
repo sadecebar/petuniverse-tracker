@@ -445,9 +445,15 @@ def setup(bot):
             tpng = await warboard.make_png(i.guild_id, c, tag="🧪 TEST")
             if tpng:
                 await i.followup.send(file=discord.File(io.BytesIO(tpng), "war-trend.png"))
-            else:
-                await i.followup.send("📈 The trend picture shows up once the bot has seen two hourly rounds of a war "
-                                      "(it starts with the war and grows to the last 24 hours).")
+            else:  # no real history yet (no war running): show an example so the picture can be seen
+                ex = await warboard.make_example(i.guild_id, c)
+                note = ("📈 **Example of the second picture** (simulated history, because no war has been running). "
+                        "In a war it is posted right after each hourly card, like this.")
+                if ex:
+                    await i.followup.send(note, file=discord.File(io.BytesIO(ex), "war-trend.png"))
+                else:
+                    await i.followup.send("📈 The trend picture shows up once the bot has seen two hourly rounds of a war "
+                                          "(it starts with the war and grows to the last 24 hours).")
 
     test.autocomplete("clan")(ac_tracked)
 
