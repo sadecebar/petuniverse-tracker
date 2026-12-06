@@ -1,0 +1,126 @@
+"""War history: when a war ends, save how every player in the top 50 clans placed, and show a
+player's past wars with /warhistory. The site only shows the current war, so this is the only record."""
+import asyncio
+import io
+import logging
+import time
+
+import discord
+from discord import app_commands
+
+import db
+import pu
+import render
+import war
+import warhistcard
+
+log = logging.getLogger("warhistory")
+TOP_CLANS = 50      # the site's season ranking lists 50 clans
+WAIT_AFTER_END_S = 900  # let the site settle for a few minutes after the war ends
+CHECK_EVERY_S = 600
+MAX_TRIES = 3       # a war is retried this often if the site only answered for part of the clans
+
+
+async def archive(b):
+    """Save the final standings of the top clans of war `b`. Returns True when it is done."""
+    season = await pu.season_clans()
+    cur = pu.BATTLE["b"]
+    if not cur or cur.get("id") != b["id"]:
+        log.warning("war %s: the site already shows another war, can't save it", b.get("id"))
+        return False
+    clans = sorted(season, key=lambda c: c.get("rank_season") or 999)[:TOP_CLANS]
+    players, ok = [], 0
+    for c in clans:
+        d = await pu.clan_fresh(c["id"])
+        ms = [m for m in d.get("members") or [] if m.get("p") is not None]
+        if not ms:
+            continue
+        ok += 1
+        ranked = sorted((m for m in ms if float(m["p"]) > 0), key=lambda m: -float(m["p"]))
+        for n, m in enumerate(ranked, 1):
+            players.append({"m": m, "c": c, "in_clan": n, "size": len(ms)})
+    players.sort(key=lambda x: -float(x["m"]["p"]))
+    rec = db.get(f"war_archive:{b['id']}") or {}
+    tries = int(rec.get("tries") or 0) + 1
+    complete = ok >= len(clans) * 0.8
+    if players and (complete or tries >= MAX_TRIES):
+        con = db.con()
+        con.execute("BEGIN")
+        try:
+            con.execute("DELETE FROM war_results WHERE war_id=?", (b["id"],))
+            con.executemany(
+                "INSERT INTO war_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [(b["id"], b.get("name"), b["end"], int(x["m"]["u"]), x["m"].get("n"), x["m"].get("d"),
+                  float(x["m"]["p"]), place, len(players), x["in_clan"], x["size"], x["c"]["id"], x["c"].get("name"),
+                  x["c"].get("tag"), x["c"].get("rank_season"), float(x["c"].get("points") or 0))
+                 for place, x in enumerate(players, 1)])
+            con.execute("COMMIT")
+        except Exception:
+            con.execute("ROLLBACK")
+            raise
+        log.info("war %s: saved %d players from %d/%d clans", b["id"], len(players), ok, len(clans))
+    db.put(f"war_archive:{b['id']}", {"at": time.time(), "settled": bool(b.get("settled")), "tries": tries,
+                                      "done": bool(players and (complete or tries >= MAX_TRIES)), "players": len(players)})
+    return bool(players)
+
+
+class Archiver:
+    def __init__(self, bot):
+        self.bot = bot
+
+    async def check(self):
+        b = war.remember_battle(await pu.battle(max_age=CHECK_EVERY_S))
+        if war.phase(b) != "ended" or time.time() < b["end"] + WAIT_AFTER_END_S:
+            return
+        rec = db.get(f"war_archive:{b['id']}") or {}
+        if rec.get("done") and (rec.get("settled") or not b.get("settled")):
+            return  # saved already (again once the site marks the war settled, in case points moved)
+        await archive(b)
+
+    async def run(self):
+        await self.bot.wait_until_ready()
+        while not self.bot.is_closed():
+            try:
+                await self.check()
+            except Exception:
+                log.exception("war archive failed")
+            await asyncio.sleep(CHECK_EVERY_S)
+
+
+def setup(bot):
+    @bot.tree.command(name="warhistory", description="How a player placed in past clan wars")
+    @app_commands.describe(roblox="The player's Roblox username (leave empty for your own, if you used /link)")
+    @app_commands.checks.cooldown(1, 8.0, key=lambda i: i.user.id)
+    async def warhistory(i: discord.Interaction, roblox: str = None):
+        await i.response.defer()
+        name = (roblox or "").strip()
+        if not name:
+            row = db.q("SELECT username FROM links WHERE guild_id=? AND user_id=? LIMIT 1", i.guild_id or 0, i.user.id)
+            if not row:
+                return await i.followup.send("Tell me whose wars: `/warhistory roblox:<username>`. "
+                                             "(Or link your own account with `/link` and leave it empty.)")
+            name = row[0]["username"]
+        try:
+            hit, sugg = await pu.find_player(name)
+            if not hit:
+                tip = ", ".join(f"**{s.get('display')}** (@{s.get('name')})" for s in sugg)
+                return await i.followup.send(
+                    f"I can't find **{name}** on petsuniverse.org." + (f" Did you mean: {tip}?" if tip else
+                    " Use the Roblox username."))
+            avatar = (await pu.headshots([hit["uid"]])).get(int(hit["uid"]))
+        except pu.SiteError as e:
+            return await i.followup.send(f"petsuniverse.org didn't answer ({e}). Try again in a minute.")
+        rows = db.q("SELECT * FROM war_results WHERE uid=? ORDER BY war_end DESC LIMIT 8", int(hit["uid"]))
+        saved = db.q("SELECT war_name, war_end FROM war_results GROUP BY war_id ORDER BY war_end")
+        who = hit.get("display") or hit.get("name")
+        if not rows:
+            have = ", ".join(r["war_name"] for r in saved) or "none yet"
+            return await i.followup.send(
+                f"No saved war results for **{who}**. The bot saves how the top {TOP_CLANS} clans placed when each war "
+                f"ends (saved so far: {have}), so players outside those clans, or who earned 0 points, aren't in it.")
+        png = await render.render(warhistcard.build(hit, rows, avatar), width=800, card_width=760)
+        if not png:
+            return await i.followup.send("Couldn't draw the picture, try again in a minute.")
+        await i.followup.send(file=discord.File(io.BytesIO(png), "warhistory.png"))
+
+    return Archiver(bot)

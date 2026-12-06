@@ -26,6 +26,12 @@ CREATE TABLE IF NOT EXISTS rubies_targets (
   guild_id INTEGER, kind TEXT, ref TEXT, name TEXT,
   PRIMARY KEY (guild_id, kind, ref));
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS war_results (
+  war_id TEXT, war_name TEXT, war_end INTEGER, uid INTEGER, name TEXT, display TEXT,
+  points REAL, war_place INTEGER, players INTEGER, clan_place INTEGER, clan_size INTEGER,
+  clan_id TEXT, clan_name TEXT, clan_tag TEXT, clan_rank INTEGER, clan_points REAL,
+  PRIMARY KEY (war_id, uid));
+CREATE INDEX IF NOT EXISTS war_results_uid ON war_results(uid, war_end);
 CREATE TABLE IF NOT EXISTS cmds (
   t REAL, guild_id INTEGER, channel_id INTEGER, user_id INTEGER, user TEXT, cmd TEXT, opts TEXT, ok INTEGER);
 CREATE TABLE IF NOT EXISTS posts (

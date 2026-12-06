@@ -38,7 +38,7 @@ class Bot(discord.Client):
         import hatches
         self.hatch = hatches.HatchTracker(self)
         hatches.setup(self, self.hatch)
-        for mod in ("war", "rubies", "stats"):  # added as they are built
+        for mod in ("war", "rubies", "stats", "warhistory"):  # added as they are built
             try:
                 m = __import__(mod)
                 t = m.setup(self)
