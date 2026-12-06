@@ -1,4 +1,4 @@
-"""/stats: a player's stats from petsuniverse.org as a picture, with page buttons."""
+"""/stats: a player's stats from petsuniverse.org as one picture."""
 import io
 import logging
 import time
@@ -12,7 +12,7 @@ import render
 import statscard
 
 log = logging.getLogger("stats")
-_cache = {}  # uid -> (t, data), so flipping pages and repeat lookups don't hit the site
+_cache = {}  # uid -> (t, data), so repeat lookups don't hit the site
 CACHE_S = 90
 
 
@@ -26,50 +26,6 @@ async def player_data(uid):
         for k in [k for k, v in _cache.items() if time.time() - v[0] > 600]:
             _cache.pop(k, None)
     return d
-
-
-class StatsView(discord.ui.View):
-    def __init__(self, owner_id, data, pg, avatar, clan):
-        super().__init__(timeout=300)
-        self.owner_id, self.data, self.pg, self.avatar, self.clan = owner_id, data, pg, avatar, clan
-        self.i = 0
-        self.png = {}
-        self.msg = None
-        if len(pg) < 2:
-            self.clear_items()
-
-    async def render_page(self):
-        if self.i not in self.png:
-            title, body = self.pg[self.i]
-            html = statscard.build(self.data, self.i + 1, len(self.pg), title, body, self.avatar, self.clan)
-            self.png[self.i] = await render.render(html, width=640, card_width=600)
-        return self.png[self.i]
-
-    async def flip(self, i: discord.Interaction, step):
-        if i.user.id != self.owner_id:
-            return await i.response.send_message("These pages belong to whoever ran the command. "
-                                                 "Use `/stats` to look one up yourself.", ephemeral=True)
-        await i.response.defer()
-        self.i = (self.i + step) % len(self.pg)
-        png = await self.render_page()
-        if not png:
-            return await i.followup.send("Couldn't draw that page, try again in a minute.", ephemeral=True)
-        await i.edit_original_response(attachments=[discord.File(io.BytesIO(png), "stats.png")], view=self)
-
-    @discord.ui.button(emoji="◀️", style=discord.ButtonStyle.secondary)
-    async def back(self, i: discord.Interaction, b):
-        await self.flip(i, -1)
-
-    @discord.ui.button(emoji="▶️", style=discord.ButtonStyle.secondary)
-    async def fwd(self, i: discord.Interaction, b):
-        await self.flip(i, 1)
-
-    async def on_timeout(self):
-        if self.msg:
-            try:
-                await self.msg.edit(view=None)
-            except Exception:
-                pass
 
 
 def setup(bot):
@@ -101,13 +57,11 @@ def setup(bot):
         if p.get("private"):
             return await i.followup.send(f"**{p.get('display') or p.get('name')}** turned on *Private Player Stats* "
                                          f"in the game, so their stats are hidden.")
-        pg = statscard.pages(data)
         avatar = (await pu.headshots([p["uid"]])).get(int(p["uid"]))
         clan = data.get("clan") if isinstance(data.get("clan"), dict) else None
         if clan and clan.get("icon"):
             clan = {**clan, "icon_url": (await pu.asset_icons([clan["icon"]])).get(int(clan["icon"]))}
-        view = StatsView(i.user.id, data, pg, avatar, clan)
-        png = await view.render_page()
+        png = await render.render(statscard.build(data, avatar, clan), width=1240, card_width=1200)
         if not png:
             return await i.followup.send("Couldn't draw the picture, try again in a minute.")
-        view.msg = await i.followup.send(file=discord.File(io.BytesIO(png), "stats.png"), view=view, wait=True)
+        await i.followup.send(file=discord.File(io.BytesIO(png), "stats.png"))

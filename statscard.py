@@ -1,5 +1,5 @@
-"""The player stats picture for /stats: same facts, labels and icons as the player page on
-petsuniverse.org, split into pages (Overview, Rankings, Gameplay)."""
+"""The player stats picture for /stats: the useful facts from the player page on petsuniverse.org,
+with the site's labels and icons, in one wide picture (header and big numbers on top, two columns below)."""
 import html
 import re
 import time
@@ -112,29 +112,25 @@ def _rows(group_rows, st):
             if isinstance(st.get(key), (int, float)) and not isinstance(st.get(key), bool)]
 
 
-def pages(data):
-    """The player JSON from the site -> [(title, html fragment)] of the pages worth showing."""
+def sections(data):
+    """The player JSON from the site -> (tiles html, left column html, right column html)."""
     p = data["player"]
     st = p.get("stats") or {}
-    x = st.get("_x") if isinstance(st.get("_x"), dict) else {}
     groups = {g[0]: g[1] for g in statdata.GROUPS if g != "honey"}
-    out = []
 
-    # 1: overview, the biggest numbers first
-    tiles = [("Total value", "TotalRAP"), ("Unique hatched", "UniqueHatched"), ("Eggs opened", "TotalEggs")]
+    # the three biggest numbers
     fmts = {k: (fmt, ic) for g in groups.values() for k, _l, fmt, ic in g}
-    big = "".join(f'<div class="tile"><span class="k">{_icon(fmts[k][1])}{l}</span>'
-                  f'<span class="v">{e(FMT[fmts[k][0]](st[k]))}</span></div>'
-                  for l, k in tiles if isinstance(st.get(k), (int, float)))
-    ov = (f'<div class="tiles">{big}</div>' if big else "") + \
-        _group("Currencies", _rows([r for r in groups.get("Currencies", []) if r[0] != "TotalRAP"], st)) + \
-        _group("Eggs", _rows([r for r in groups.get("Eggs", []) if r[0] != "TotalEggs"], st))
-    out.append(("Overview", ov))
+    tiles = "".join(f'<div class="tile"><span class="k">{_icon(fmts[k][1])}{l}</span>'
+                    f'<span class="v">{e(FMT[fmts[k][0]](st[k]))}</span></div>'
+                    for l, k in (("Total value", "TotalRAP"), ("Unique hatched", "UniqueHatched"), ("Eggs opened", "TotalEggs"))
+                    if isinstance(st.get(k), (int, float)))
 
-    # 2: rankings and masteries
+    # left: money and gameplay
+    left = _group("Currencies", _rows([r for r in groups.get("Currencies", []) if r[0] != "TotalRAP"], st)) +         "".join(_group(t, _rows(groups.get(t, []), st)) for t in ("Breakables", "The Moon", "Fishing"))
+
+    # right: rankings, masteries, the rest
     ranks = p.get("ranks") if isinstance(p.get("ranks"), dict) else {}
     rk = [(i, l, rank_text(ranks.get(f"{r}Info"))) for r, l, i in statdata.RANKS if isinstance(ranks.get(f"{r}Info"), (int, float))]
-    rk = [r for r in rk if r[2] != "-"]
     ms = st.get("_ms") if isinstance(st.get("_ms"), dict) else {}
     bars = ""
     for name, ic in statdata.MASTERIES:
@@ -143,21 +139,13 @@ def pages(data):
             bars += (f'<div class="ms{" max" if lv >= 150 else ""}">{_icon(ic)}<div class="mb"><div class="mt"><b>{name}</b>'
                      f'<span>{"MAX" if lv >= 150 else f"Level {lv} / 150"}</span></div>'
                      f'<div class="bar"><i style="width:{lv / 1.5:.1f}%"></i></div></div></div>')
-    rm = _group("Global rankings", rk) + (f'<h2>Masteries</h2><div class="mss">{bars}</div>' if bars else "")
-    if rm:
-        out.append(("Rankings", rm))
-
-    # 3: the rest of the game
-    gp = "".join(_group(t, _rows(groups.get(t, []), st)) for t in ("Breakables", "The Moon", "Fishing", "Other"))
+    right = _group("Global rankings", [r for r in rk if r[2] != "-"]) +         (f'<h2>Masteries</h2><div class="mss">{bars}</div>' if bars else "") +         _group("Other", _rows(groups.get("Other", []), st))
     war = data.get("war")
     if isinstance(war, dict) and war.get("points") is not None:
-        gp += _group("Clan war", [(None, "Clan points", f_big(war["points"])),
-                                  (None, "Place in the war", f"#{war.get('place')}") if war.get("place") else None,
-                                  (None, "Place in the clan", f"#{war.get('in_clan')}") if war.get("in_clan") else None])
-    if gp:
-        out.append(("Gameplay", gp))
-
-    return out
+        right += _group("Clan war", [(None, "Clan points", f_big(war["points"])),
+                                     (None, "Place in the war", f"#{war.get('place')}") if war.get("place") else None,
+                                     (None, "Place in the clan", f"#{war.get('in_clan')}") if war.get("in_clan") else None])
+    return tiles, left, right
 
 
 # ------------------------------------------------------------------ html
@@ -165,7 +153,7 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=block');
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:transparent;font-family:'Outfit','Noto Sans','DejaVu Sans',sans-serif;color:#f4f4f7}
-.card{width:600px;border-radius:30px;padding:24px 26px 20px;position:relative;overflow:hidden;
+.card{width:1200px;border-radius:30px;padding:24px 26px 20px;position:relative;overflow:hidden;
   background:radial-gradient(120% 55% at 50% 0%,var(--glow) 0%,rgba(0,0,0,0) 62%),linear-gradient(180deg,#17151f 0%,#0d0c12 100%);
   border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent)}
 .card:before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -175,7 +163,9 @@ body{background:transparent;font-family:'Outfit','Noto Sans','DejaVu Sans',sans-
 .tag{font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--accent);padding:7px 14px;border-radius:99px;
   background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 .pg{font-size:14px;color:#a1a1b5;font-weight:600}
-.who{display:flex;align-items:center;gap:16px;margin:18px 0 6px}
+.hd{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;margin:18px 0 4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+.who{display:flex;align-items:center;gap:16px}
 .av{width:76px;height:76px;border-radius:50%;background:#2a2838;object-fit:cover;flex:none;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
 .who h1{font-size:32px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
 .who .u{font-size:15px;color:#9a9ab0;margin-top:2px}
@@ -183,7 +173,7 @@ body{background:transparent;font-family:'Outfit','Noto Sans','DejaVu Sans',sans-
 .pill{font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:#ffffff12;color:#d7d7e3;display:flex;align-items:center;gap:6px}
 .pill.t{color:#111;background:var(--accent);font-weight:800}
 .pill img{width:20px;height:20px;border-radius:5px;object-fit:cover}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tile{background:#ffffff0b;border:1px solid #ffffff12;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .tile:first-child{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 38%,transparent)}
 .tile .k{font-size:12px;color:#9a9ab0;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -207,9 +197,10 @@ h2{font-size:14px;font-weight:800;letter-spacing:.14em;color:#b9a6e8;text-transf
 """
 
 
-def build(data, page, total, title, body, avatar=None, clan=None):
-    """One page of the card as a full HTML document with a .card element."""
+def build(data, avatar=None, clan=None):
+    """The whole card as a full HTML document with a .card element."""
     p = data["player"]
+    tiles, left, right = sections(data)
     pills = ""
     if p.get("title"):
         pills += f'<span class="pill t">{e(p["title"])}</span>'
@@ -221,9 +212,9 @@ def build(data, page, total, title, body, avatar=None, clan=None):
     av = f'<img class="av" src="{e(avatar)}">' if avatar else '<div class="av"></div>'
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head>
 <body><div class="card" style="--accent:{ACCENT};--glow:{GLOW}">
-  <div class="top"><div class="tag">PLAYER STATS</div><div class="pg">{e(title)} · {page}/{total}</div></div>
-  <div class="who">{av}<div><h1>{e(p.get('display') or p.get('name'))}</h1><div class="u">@{e(p.get('name'))}</div>
-    <div class="pills">{pills}</div></div></div>
-  {body}
+  <div class="top"><div class="tag">PLAYER STATS</div></div>
+  <div class="hd"><div class="who">{av}<div><h1>{e(p.get('display') or p.get('name'))}</h1><div class="u">@{e(p.get('name'))}</div>
+    <div class="pills">{pills}</div></div></div><div class="tiles">{tiles}</div></div>
+  <div class="cols"><div>{left}</div><div>{right}</div></div>
   <div class="foot"><span>Updated {e(ago(p.get('at') or time.time()))} · petsuniverse.org</span><span>PetUniverse Tracker</span></div>
 </div></body></html>"""

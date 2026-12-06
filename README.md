@@ -63,9 +63,9 @@ Rubies earned per hour, rubies earned today and rubies donated to the clan today
 <p align="center"><img src="docs/images/rubies-card.png" alt="Rubies card" width="90%"></p>
 
 ### 📈 Player stats, on demand
-`/stats roblox:<name>` shows any player's stats from the Pets Universe site as one card: total value, unique hatched, currencies, egg luck, global rankings and masteries. Flip through the pages with the ◀ ▶ buttons. Leave the name empty to see your own account (after `/link`). Players who turned on *Private Player Stats* in the game stay hidden.
+`/stats roblox:<name>` shows any player's stats from the Pets Universe site as one card: total value, unique hatched, currencies, breakables, fishing, global rankings and masteries. Leave the name empty to see your own account (after `/link`). Players who turned on *Private Player Stats* in the game stay hidden.
 
-<p align="center"><img src="docs/images/stats-card.png" alt="Player stats card" width="60%"></p>
+<p align="center"><img src="docs/images/stats-card.png" alt="Player stats card" width="90%"></p>
 
 ### 📊 A dashboard for the owner
 A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. It lists every server, what the bot posted and which commands were used in the last 12 hours (with the pictures), and how much CPU, RAM, disk and network the bot uses.
@@ -85,7 +85,7 @@ A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. I
 | `/link roblox:<name>` · `/unlink` · `/links` | everyone | Get pinged when your own account hatches something rare |
 | `/war add` · `remove` · `list` · `test` | admins | Hourly war cards for up to 5 clans |
 | `/rubies add-clan` · `add-player` · `remove` · `every` · `stop` · `test` | admins | Rubies pictures, every 1–24 h |
-| `/stats roblox:<name>` | everyone | A player's stats as a card with pages (◀ ▶) |
+| `/stats roblox:<name>` | everyone | A player's stats as one card |
 | `/timezone` | admins | Show times in the server's own time zone |
 | `/status` | admins | What is tracked here, and when it last ran |
 
