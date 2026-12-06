@@ -38,7 +38,7 @@ class Bot(discord.Client):
         import hatches
         self.hatch = hatches.HatchTracker(self)
         hatches.setup(self, self.hatch)
-        for mod in ("war", "rubies"):  # added as they are built
+        for mod in ("war", "rubies", "stats"):  # added as they are built
             try:
                 m = __import__(mod)
                 t = m.setup(self)
@@ -152,9 +152,12 @@ def add_status(bot):
 
     @bot.tree.error
     async def on_error(i: discord.Interaction, err: app_commands.AppCommandError):
-        log.error("command %s failed: %r", i.command and i.command.qualified_name, err, exc_info=err)
+        if not isinstance(err, app_commands.CommandOnCooldown):
+            log.error("command %s failed: %r", i.command and i.command.qualified_name, err, exc_info=err)
         log_command(i, i.command, False)
         msg = "Something went wrong, try again in a minute."
+        if isinstance(err, app_commands.CommandOnCooldown):
+            msg = f"Slow down a little, try again in {err.retry_after:.0f}s."
         try:
             if i.response.is_done():
                 await i.followup.send(msg, ephemeral=True)

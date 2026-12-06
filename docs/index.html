@@ -5,7 +5,7 @@
 <script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PetUniverse Tracker · Pets Universe Tracker Bot for Discord</title>
-<meta name="description" content="Free Pets Universe tracker bot for Discord (Roblox). Posts rare hatches within a minute, clan war standings and rubies reports as picture cards in your server.">
+<meta name="description" content="Free Pets Universe tracker bot for Discord (Roblox). Posts rare hatches within a minute, clan war standings, rubies reports and player stats as picture cards in your server.">
 <link rel="canonical" href="https://sadecebar.github.io/petuniverse-tracker/">
 <meta name="theme-color" content="#f2dc1f">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -36,7 +36,7 @@
       "alternateName": ["Pets Universe Tracker", "Pets Universe bot", "Pets Universe Discord bot", "Pet Universe Tracker", "Pet Universe bot", "PetsUniverse Tracker"],
       "applicationCategory": "GameApplication",
       "operatingSystem": "Discord",
-      "description": "Free Discord bot for the Roblox game Pets Universe. Posts rare hatches, hourly clan war standings and rubies reports as picture cards.",
+      "description": "Free Discord bot for the Roblox game Pets Universe. Posts rare hatches, hourly clan war standings and rubies reports as picture cards, and looks up any player's stats.",
       "url": "https://sadecebar.github.io/petuniverse-tracker/",
       "image": "https://sadecebar.github.io/petuniverse-tracker/assets/og.png",
       "installUrl": "https://discord.com/oauth2/authorize?client_id=1577741851954520114",
@@ -54,6 +54,8 @@
          "acceptedAnswer": {"@type": "Answer", "text": "No. It is a fan project and is not affiliated with Roblox or the makers of Pets Universe."}},
         {"@type": "Question", "name": "Can I track one player instead of a whole clan?",
          "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use /hatches add-player for one player's rare hatches and /rubies add-player for one player's rubies."}},
+        {"@type": "Question", "name": "Can I look up a player's stats?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use /stats player and a Roblox name. It shows the player's stats from petsuniverse.org as a card with pages you flip with buttons. Players who turned on Private Player Stats in the game stay hidden."}},
         {"@type": "Question", "name": "Who gets pinged?",
          "acceptedAnswer": {"@type": "Answer", "text": "Only people who linked their own Roblox account with /link. Nobody else is pinged."}},
         {"@type": "Question", "name": "What permissions does it need?",
@@ -190,6 +192,7 @@ h3{font-size:clamp(1.65rem,1.2rem + 1.6vw,2.4rem)}
 .hatch{--c:var(--sun)}
 .war{--c:var(--steel)}
 .rubies{--c:var(--ruby)}
+.stats{--c:oklch(0.72 0.14 295)}
 
 /* ---------- setup ---------- */
 .setup{background:var(--paper);padding-block:clamp(4.5rem,9vw,7.5rem)}
@@ -298,6 +301,7 @@ footer a{color:var(--on-night);font-weight:700}
 .js .feat-text.reveal{translate:-34px 0}
 .js .feat.flip .feat-text.reveal{translate:34px 0}
 .js .feat-text.reveal.in{translate:0 0}
+.js .feat.flip .feat-text.reveal.in{translate:0 0}
 .js .shot.reveal{scale:.92}
 .js .shot.reveal.in{scale:1}
 .js .steps .num{scale:.5;transition:scale .9s var(--expo);transition-delay:calc(var(--i,0) * 160ms + 150ms)}
@@ -524,8 +528,8 @@ footer .wrap{align-items:center}
 
     <div class="wrap">
       <div class="night-intro reveal">
-        <h2 id="cards-title">Three kinds of cards</h2>
-        <p>Every post is a picture, so it looks the same on a phone and a PC. Turn on one, two or all three.</p>
+        <h2 id="cards-title">Four kinds of cards</h2>
+        <p>Every post is a picture, so it looks the same on a phone and a PC. The first three post by themselves, so turn on one, two or all. Player stats appear when someone asks.</p>
       </div>
 
       <article class="feat hatch">
@@ -564,6 +568,17 @@ footer .wrap{align-items:center}
         </div>
         <figure class="shot reveal" style="--i:1"><img src="assets/rubies-1200.webp" srcset="assets/rubies-1200.webp 1200w, assets/rubies-2400.webp 2400w" sizes="(max-width: 860px) 92vw, 680px" alt="Rubies card for the clan Honey Hive, with rubies per hour, today and donated for each member" width="1200" height="741" loading="lazy"></figure>
       </article>
+
+      <article class="feat stats flip">
+        <div class="feat-text reveal">
+          <span class="sticker">📈 Player stats</span>
+          <h3>Look anyone up, in Discord</h3>
+          <p>Type <code>/stats player</code> and a Roblox name. You get the stats from the Pets Universe site as <strong>one card</strong>: total value, unique hatched, currencies, egg luck, global rankings and masteries.</p>
+          <p>Use the <strong>◀ ▶ buttons</strong> to flip through the pages. Leave the name empty and it shows your own account if you used <code>/link</code>.</p>
+          <ul class="facts"><li>Any player</li><li>3 pages</li><li>Everyone can use it</li></ul>
+        </div>
+        <figure class="shot reveal" style="--i:1"><img src="assets/stats-1200.webp" srcset="assets/stats-1200.webp 1200w, assets/stats-2400.webp 2400w" sizes="(max-width: 860px) 92vw, 680px" alt="Player stats card for a player called Buzz, with total value, unique hatched, currencies and egg luck" width="1200" height="1544" loading="lazy"></figure>
+      </article>
     </div>
   </section>
 
@@ -595,7 +610,7 @@ footer .wrap{align-items:center}
           <span class="num" aria-hidden="true" style="--i:2">3</span>
           <h3>See it work</h3>
           <p>Every tracker has a <code>test</code> command that shows a card right away. Set <code>/timezone</code> so "today" matches your server.</p>
-          <div class="cmds"><span class="cmd"><b>/war test</b></span></div>
+          <div class="cmds"><span class="cmd"><b>/war test</b></span><span class="cmd"><b>/stats player</b><span><i>roblox:</i> Buzz</span></span></div>
         </li>
       </ol>
       <div class="flight" aria-hidden="true"><img src="assets/buzz.webp" alt="" width="46" height="46"></div>
@@ -622,6 +637,10 @@ footer .wrap{align-items:center}
         <details>
           <summary>Can I track one player instead of a whole clan?</summary>
           <p>Yes. Use <code>/hatches add-player</code> for one player's rare hatches and <code>/rubies add-player</code> for one player's rubies.</p>
+        </details>
+        <details>
+          <summary>Can I look up a player's stats?</summary>
+          <p>Yes. Use <code>/stats player roblox:&lt;name&gt;</code>. It shows the stats from petsuniverse.org as a card with pages you flip with buttons. Anyone in the server can use it, and players who turned on Private Player Stats in the game stay hidden.</p>
         </details>
         <details>
           <summary>Who gets pinged?</summary>

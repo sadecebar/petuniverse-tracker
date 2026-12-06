@@ -122,6 +122,23 @@ async def clan_members(clan_id, max_age=None):
     return [], {}
 
 
+async def find_player(text):
+    """(player, suggestions): the player whose Roblox name or display name is exactly `text`
+    (case ignored), else None and up to 5 close matches."""
+    text = (text or "").strip().lstrip("@")
+    hits = (await api("r=players&q=" + quote(text), "/players")).get("list") or []
+    low = text.lower()
+    exact = next((x for x in hits if str(x.get("name", "")).lower() == low), None) or \
+        next((x for x in hits if str(x.get("display", "")).lower() == low), None)
+    return exact, hits[:5]
+
+
+async def player(uid):
+    """The player page: {"player": {...stats, ranks}, "clan", "war", "hatches", ...} or {} if unknown."""
+    d = await api("r=player&id=" + quote(str(uid)), f"/player/{uid}")
+    return d if d.get("ok") else {}
+
+
 BATTLE = {"b": None, "at": 0.0}  # the site's current/last clan war: id, name, start, end, next
 
 

@@ -62,6 +62,11 @@ Rubies earned per hour, rubies earned today and rubies donated to the clan today
 
 <p align="center"><img src="docs/images/rubies-card.png" alt="Rubies card" width="90%"></p>
 
+### 📈 Player stats, on demand
+`/stats player roblox:<name>` shows any player's stats from the Pets Universe site as one card: total value, unique hatched, currencies, egg luck, global rankings and masteries. Flip through the pages with the ◀ ▶ buttons. Leave the name empty to see your own account (after `/link`). Players who turned on *Private Player Stats* in the game stay hidden.
+
+<p align="center"><img src="docs/images/stats-card.png" alt="Player stats card" width="60%"></p>
+
 ### 📊 A dashboard for the owner
 A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. It lists every server, what the bot posted and which commands were used in the last 12 hours (with the pictures), and how much CPU, RAM, disk and network the bot uses.
 
@@ -80,6 +85,7 @@ A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. I
 | `/link roblox:<name>` · `/unlink` · `/links` | everyone | Get pinged when your own account hatches something rare |
 | `/war add` · `remove` · `list` · `test` | admins | Hourly war cards for up to 5 clans |
 | `/rubies add-clan` · `add-player` · `remove` · `every` · `stop` · `test` | admins | Rubies pictures, every 1–24 h |
+| `/stats player roblox:<name>` | everyone | A player's stats as a card with pages (◀ ▶) |
 | `/timezone` | admins | Show times in the server's own time zone |
 | `/status` | admins | What is tracked here, and when it last ran |
 
@@ -150,6 +156,7 @@ flowchart LR
 | `hatches.py` · `hatchcard.py` | Hatch feed, matching, pings, `/hatches` and `/link` · the hatch card |
 | `war.py` · `clancard.py` | Hourly war snapshots, war schedule, final cards, `/war` · the war card style |
 | `rubies.py` · `rubycard.py` | Hourly player and donation snapshots, `/rubies` · the rubies card style |
+| `stats.py` · `statscard.py` · `statdata.py` | `/stats player` · the stats card · the site's stat labels and icons |
 | `pu.py` | Everything that talks to petsuniverse.org and Roblox: one request queue, caches |
 | `render.py` | HTML → PNG with one shared headless Chrome |
 | `db.py` | SQLite (WAL) tables, a small key‑value store, the 12‑hour post and command log |
