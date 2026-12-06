@@ -67,6 +67,8 @@ Rubies earned per hour, rubies earned today and rubies donated to the clan today
 
 `/warhistory roblox:<name>` shows how a player placed in past clan wars: place among all players, place in their clan, points and how the clan finished. The site only shows the current war, so the bot saves the final standings of the top 50 clans when each war ends (from Clan War #3 on). Players outside those clans, or with 0 points in a war, aren't in it.
 
+<p align="center"><img src="docs/images/warhistory-card.png" alt="War history card" width="60%"></p>
+
 <p align="center"><img src="docs/images/stats-card.png" alt="Player stats card" width="90%"></p>
 
 ### 📊 A dashboard for the owner
