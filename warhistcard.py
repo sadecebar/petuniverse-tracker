@@ -31,7 +31,7 @@ def build(hit, rows, avatar=None):
     """hit: the site's player search hit; rows: war_results rows of the player, newest first."""
     best = min(rows, key=lambda r: r["war_place"])
     tiles = [("Wars saved", str(len(rows))), ("Best place", f"#{best['war_place']:,}"),
-             ("Total points", sc.f_big(sum(r["points"] for r in rows)))]
+             ("Average place", f"#{round(sum(r['war_place'] for r in rows) / len(rows)):,}")]
     tiles_html = "".join(f'<div class="tile"><span class="k">{e(k)}</span><span class="v">{e(v)}</span></div>'
                          for k, v in tiles)
     war_html = ""
