@@ -1,0 +1,28 @@
+# The bot as one container. On the server this file is copied next to a .env that holds DISCORD_TOKEN.
+#   docker compose up -d --build     build and start here (a PC)
+#   docker compose pull && docker compose up -d     update on the server (the image comes from GHCR)
+services:
+  bot:
+    image: ghcr.io/sadecebar/petuniverse-tracker:${TAG:-latest}
+    build: .
+    container_name: petuniverse-bot
+    restart: unless-stopped
+    init: true                    # reaps Chrome's child processes
+    env_file: .env                # DISCORD_TOKEN lives only here, never in git or in the image
+    environment:
+      TZ: UTC
+    volumes:
+      - bot-data:/data            # database, log and picture copies survive updates
+    ports:
+      - "127.0.0.1:8787:8787"     # the dashboard, reachable from the server itself only (use an SSH tunnel)
+    shm_size: 512mb               # Chrome needs more than Docker's 64 MB default
+    mem_limit: 2g
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  bot-data:

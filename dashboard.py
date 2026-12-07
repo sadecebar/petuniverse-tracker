@@ -14,6 +14,9 @@ import render
 
 log = logging.getLogger("dashboard")
 PORT = int(os.environ.get("DASHBOARD_PORT") or 8787)
+# 127.0.0.1 = this PC only. In Docker it is 0.0.0.0 inside the container, and docker-compose.yml
+# publishes the port on the host's 127.0.0.1 only, so it is still not reachable from outside.
+HOST = os.environ.get("DASHBOARD_HOST") or "127.0.0.1"
 
 
 def ago(t):
@@ -246,13 +249,18 @@ async def start_web(bot):
             raise web.HTTPNotFound()
         return web.FileResponse(f)
 
+    async def healthz(_req):  # for Docker / monitoring: 200 once the bot is connected to Discord, else 503
+        ok = bot.is_ready()
+        return web.Response(text="ok" if ok else "starting", status=200 if ok else 503)
+
     app = web.Application()
+    app.router.add_get("/healthz", healthz)
     app.router.add_get("/", index)
     app.router.add_get("/posted/{name}", posted)
     runner = web.AppRunner(app)
     await runner.setup()
     try:
-        await web.TCPSite(runner, "127.0.0.1", PORT).start()  # this PC only, not reachable from outside
-        log.info("dashboard page: http://localhost:%d", PORT)
+        await web.TCPSite(runner, HOST, PORT).start()
+        log.info("dashboard page: http://%s:%d", "localhost" if HOST == "127.0.0.1" else HOST, PORT)
     except OSError as ex:
         log.warning("dashboard page could not start on port %d: %s", PORT, ex)

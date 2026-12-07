@@ -1,0 +1,4 @@
+# Shell scripts and container files must keep Unix line endings
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf

@@ -155,6 +155,45 @@ flowchart LR
 | `DEV_GUILD_ID` | – | A test server where commands show up instantly |
 | `PUT_DATA` | `%LOCALAPPDATA%\PetUniverseTracker\data` | Where the database, log and picture copies go |
 | `DASHBOARD_PORT` | `8787` | Port of the local dashboard |
+| `DASHBOARD_HOST` | `127.0.0.1` | Address of the dashboard (`0.0.0.0` inside Docker, where the port is published on the host's `127.0.0.1` only) |
+
+### 🐳 On a server (Docker)
+
+The same bot runs in a container (`Dockerfile`, `docker-compose.yml`). A push to `main` runs the checks, builds the image, publishes it to GHCR and, once a server is set up, deploys it there (`.github/workflows/ci-deploy.yml`).
+
+| Step | |
+|---|---|
+| Check | `compileall`, `ruff` (syntax and undefined names), and an import smoke test with no token |
+| Image | Python 3.11 + Chromium, runs as a non-root user, health check on `/healthz` (200 once connected to Discord) |
+| Deploy | SSH to the server with a key that only does that, pinned host key, `docker compose pull && up -d`, then waits for the health check |
+| State | The database, log and picture copies live in the `bot-data` volume and survive updates |
+| Backup | `deploy/backup.sh` (daily, SQLite online backup, 14 days kept) |
+
+**Set up a server** (any Debian/Ubuntu VPS with 2 GB RAM or more): run `deploy/setup-vps.sh` on it once. It installs Docker, creates a `deploy` user with your SSH key, turns off password login, opens only SSH, and adds fail2ban, automatic security updates and swap. Then add these to the GitHub repository (Settings → Secrets and variables → Actions):
+
+| Name | Kind | Value |
+|---|---|---|
+| `VPS_HOST` | secret | The server's address |
+| `VPS_USER` | secret | `deploy` |
+| `VPS_SSH_KEY` | secret | The private key that matches the public key you gave the script |
+| `VPS_HOST_KEY` | secret | The server's host key, from `ssh-keyscan -t ed25519 <server>` (the part after the address) |
+| `DEPLOY_ENABLED` | variable | `true`, once everything above is ready (until then the deploy job is skipped) |
+
+Make the package public once (GitHub → your profile → Packages → the image → Package settings → Change visibility), so the server can pull it without a login. The image holds only this public code; the token is never in it.
+
+**Moving from a PC.** Only one copy may run at a time, or both answer every command.
+1. Put `.env` (with `DISCORD_TOKEN`) on the server: `scp .env deploy@<server>:/opt/petuniverse/.env` and `chmod 600` it.
+2. Check the server can reach the site: `curl -s -o /dev/null -w "%{http_code}
+" "https://petsuniverse.org/api/public.php?r=meta"` should print `200`. (Some sites block data-centre addresses.)
+3. **Stop the bot on the PC**, then copy its database: `scp bot.sqlite3 deploy@<server>:/tmp/`.
+4. On the server:
+   ```bash
+   cd /opt/petuniverse
+   docker compose up --no-start
+   docker compose run --rm --no-deps --user root -v /tmp/bot.sqlite3:/in/bot.sqlite3:ro bot      sh -c 'cp /in/bot.sqlite3 /data/bot.sqlite3 && chown 10001:10001 /data/bot.sqlite3'
+   docker compose up -d
+   ```
+5. Watch `docker inspect --format '{{.State.Health.Status}}' petuniverse-bot` turn `healthy`. The dashboard is on the server's own port 8787: `ssh -L 8787:localhost:8787 deploy@<server>`, then open http://localhost:8787.
 
 ---
 
@@ -173,6 +212,8 @@ flowchart LR
 | `render.py` | HTML → PNG with one shared headless Chrome |
 | `db.py` | SQLite (WAL) tables, a small key‑value store, the 12‑hour post and command log |
 | `dashboard.py` | The local status page |
+| `Dockerfile` · `docker-compose.yml` · `deploy/` | The container, the server setup script and the daily backup |
+| `.github/workflows/ci-deploy.yml` | Checks, image build, GHCR push and deploy |
 | `config.py` | Paths and settings |
 
 ---
