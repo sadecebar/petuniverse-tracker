@@ -12,10 +12,11 @@ WORKDIR /app
 
 # Dependencies first, so code changes don't reinstall Chromium
 COPY requirements.txt .
-RUN pip install -r requirements.txt \
+# libatomic1: Playwright's own Node needs it before it can install Chromium's libraries
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libatomic1 fonts-noto-color-emoji \
+ && pip install -r requirements.txt \
  && playwright install --with-deps chromium \
- && apt-get update \
- && apt-get install -y --no-install-recommends fonts-noto-color-emoji \
  && rm -rf /var/lib/apt/lists/* \
  && chmod -R a+rX /ms-playwright
 
