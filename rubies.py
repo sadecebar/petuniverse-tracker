@@ -16,6 +16,7 @@ import db
 import pu
 import render
 import rubycard
+import rubyplayer
 
 log = logging.getLogger("rubies")
 WINDOW_H = 4
@@ -107,6 +108,28 @@ def day_start(lst, at, tz):
     return None, ""
 
 
+async def fetch_board():
+    """(time, [[uid, name, rubies], ...]) of the site's Rubies leaderboard (top 50)."""
+    d = await pu.api("r=boards", "/players")
+    b = next((x for x in d.get("boards") or [] if x.get("id") == "Rubies"), None)
+    if not b or not b.get("rows"):
+        raise pu.SiteError("no rubies board in the site's answer")
+    return int(b.get("at") or time.time()), [[r.get("u"), r.get("n"), float(r.get("v") or 0)] for r in b["rows"]]
+
+
+async def snapshot_board():
+    """Keep the leaderboard for a few hours, so a single player's picture can show how fast the
+    players around them are going."""
+    try:
+        at, rows = await fetch_board()
+    except pu.SiteError as ex:
+        log.warning("rubies board failed: %s", ex)
+        return
+    lst = [x for x in db.get("rub_board", []) if time.time() - x[0] < 7 * 3600 and x[0] != at]
+    lst.append([at, rows])
+    db.put("rub_board", lst)
+
+
 async def snapshot_donations(cid):
     """Each member's all-time donated rubies (from the clan page), one snapshot per hour."""
     c = await pu.clan_fresh(cid)
@@ -127,6 +150,8 @@ async def snapshot_all():
             everyone.setdefault(uid, name)
     for r in db.q("SELECT DISTINCT ref FROM rubies_targets WHERE kind='clan'"):
         await snapshot_donations(r["ref"])
+    if db.q("SELECT 1 FROM rubies_targets WHERE kind='player' LIMIT 1"):
+        await snapshot_board()
     now = time.time()
     ok = 0
     for uid, name in everyone.items():
@@ -264,6 +289,15 @@ async def report_pngs(gid, tag="💎 RUBIES"):
     groups without data yet are left out."""
     out = []
     for title, ppl, clan in await groups(gid):
+        if clan is None and len(ppl) == 1:  # one single player: a full card instead of a one-row table
+            try:
+                page = await rubyplayer.build(gid, ppl[0][0], ppl[0][1], tag)
+            except Exception:
+                log.exception("player card failed")
+                page = None
+            if page:
+                out.append((ppl[0][1], await render.render(page, width=900, card_width=820), 1))
+                continue
         page, n = await report_html(gid, title, ppl, clan, tag)
         if not page:
             continue

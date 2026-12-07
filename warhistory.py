@@ -128,5 +128,6 @@ def setup(bot):
         if not png:
             return await i.followup.send("Couldn't draw the picture, try again in a minute.")
         await i.followup.send(file=discord.File(io.BytesIO(png), "warhistory.png"))
+        db.log_post(i.guild_id or 0, i.channel_id or 0, "🏅 war history", f"{who} (@{hit.get('name')})", png)
 
     return Archiver(bot)

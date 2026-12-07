@@ -166,6 +166,7 @@ flowchart LR
 | `hatches.py` · `hatchcard.py` | Hatch feed, matching, pings, `/hatches` and `/link` · the hatch card |
 | `war.py` · `clancard.py` | Hourly war snapshots, war schedule, final cards, `/war` · the war card style |
 | `rubies.py` · `rubycard.py` | Hourly player and donation snapshots, `/rubies` · the rubies card style |
+| `rubyplayer.py` | The full rubies card for a single tracked player (place, rates, last 24 hours, players around them) |
 | `warhistory.py` · `warhistcard.py` | Saves the final standings of the top 50 clans when a war ends, `/warhistory` · its card |
 | `stats.py` · `statscard.py` · `statdata.py` | `/stats` · the stats card · the site's stat labels and icons |
 | `pu.py` | Everything that talks to petsuniverse.org and Roblox: one request queue, caches |

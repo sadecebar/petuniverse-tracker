@@ -65,3 +65,4 @@ def setup(bot):
         if not png:
             return await i.followup.send("Couldn't draw the picture, try again in a minute.")
         await i.followup.send(file=discord.File(io.BytesIO(png), "stats.png"))
+        db.log_post(i.guild_id or 0, i.channel_id or 0, "📊 stats", f"{p.get('display') or p.get('name')} (@{p.get('name')})", png)

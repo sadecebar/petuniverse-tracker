@@ -453,12 +453,14 @@ def setup(bot):
                 await i.followup.send("📈 The trend picture is off on this server (`/war trend on` to turn it on).")
             elif tpng:
                 await i.followup.send(file=discord.File(io.BytesIO(tpng), "war-trend.png"))
+                db.log_post(i.guild_id, i.channel_id, "🧪 war trend", c["name"], tpng)
             else:  # no real history yet (no war running): show an example so the picture can be seen
                 ex = await warboard.make_example(i.guild_id, c)
                 note = ("📈 **Example of the second picture** (simulated history, because no war has been running). "
                         "In a war it is posted right after each hourly card, like this.")
                 if ex:
                     await i.followup.send(note, file=discord.File(io.BytesIO(ex), "war-trend.png"))
+                    db.log_post(i.guild_id, i.channel_id, "🧪 war trend (example)", c["name"], ex)
                 else:
                     await i.followup.send("📈 The trend picture shows up once the bot has seen two hourly rounds of a war "
                                           "(it starts with the war and grows to the last 24 hours).")
