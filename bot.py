@@ -35,6 +35,8 @@ class Bot(discord.Client):
         self.started = time.time()
 
     async def setup_hook(self):
+        import replies
+        replies.install()  # note what each command answers, for the dashboard
         import hatches
         self.hatch = hatches.HatchTracker(self)
         hatches.setup(self, self.hatch)
@@ -98,7 +100,9 @@ def describe_opts(i):
 def log_command(i, cmd, ok):
     try:
         name = "/" + (cmd.qualified_name if cmd else (i.command.qualified_name if i.command else "?"))
-        db.log_cmd(i.guild_id or 0, i.channel_id or 0, i.user.id, str(i.user), name, describe_opts(i), ok)
+        import replies
+        db.log_cmd(i.guild_id or 0, i.channel_id or 0, i.user.id, str(i.user), name, describe_opts(i), ok,
+                   replies.take(i.token) or "⚠️ no answer sent")
     except Exception:
         log.exception("command log failed")
 
@@ -154,7 +158,6 @@ def add_status(bot):
     async def on_error(i: discord.Interaction, err: app_commands.AppCommandError):
         if not isinstance(err, app_commands.CommandOnCooldown):
             log.error("command %s failed: %r", i.command and i.command.qualified_name, err, exc_info=err)
-        log_command(i, i.command, False)
         msg = "Something went wrong, try again in a minute."
         if isinstance(err, app_commands.CommandOnCooldown):
             msg = f"Slow down a little, try again in {err.retry_after:.0f}s."
@@ -165,6 +168,7 @@ def add_status(bot):
                 await i.response.send_message(msg, ephemeral=True)
         except Exception:
             pass
+        log_command(i, i.command, False)  # after the answer, so the dashboard shows what the user saw
 
 
 async def main():

@@ -2,6 +2,7 @@
 where it runs, which servers use it and what each one tracks. Only reachable from this PC."""
 import html
 import logging
+import math
 import os
 import platform
 import sys
@@ -144,7 +145,7 @@ def snapshot(bot):
             "tz": str(db.tz(gid)), "err": db.get(f"err:{gid}"),
         })
     return {
-        "online": bot.is_ready(), "user": str(bot.user), "latency_ms": round(bot.latency * 1000) if bot.latency == bot.latency and bot.latency else "–",
+        "online": bot.is_ready(), "user": str(bot.user), "latency_ms": round(bot.latency * 1000) if math.isfinite(bot.latency) and bot.latency else "–",
         "started": bot.started, "pc": platform.node(), "os": os_name(),
         "pid": os.getpid(), "data": str(config.DATA), "code": str(config.HERE),
         "hatch_last": hatches.STATUS["last_ok"], "hatch_posted": hatches.STATUS["posted"],
@@ -158,6 +159,15 @@ def snapshot(bot):
 
 
 # ------------------------------------------------------------------ web view
+def reply_cell(c):
+    """What the bot answered to a command: normal = a picture, amber = text only, red = failed or nothing sent."""
+    r = c.get("reply")
+    if not r:
+        return "<td class='sub'>–</td>"
+    cls = "err" if (not c["ok"] or r.startswith("⚠️")) else ("warn" if "🖼️" not in r else "")
+    return f"<td class='rp {cls}'>{html.escape(r)}</td>"
+
+
 def page(s):
     e = lambda x: html.escape(str(x))
     feed_ok = s["hatch_last"] and time.time() - s["hatch_last"] < 300
@@ -179,9 +189,12 @@ def page(s):
         cr = "".join(f"<tr><td>{datetime.fromtimestamp(c['t']):%H:%M}<small>{ago(c['t'])}</small></td>"
                      f"<td><b>{e(c['cmd'])}</b>{'' if c['ok'] else ' <span class=err>(failed)</span>'}<small>{e(c['opts'])}</small></td>"
                      f"<td>{e(c['user'])}<small>id {c['user_id']}</small></td>"
-                     f"<td>{e(c['server'])}<small>{e(c['channel'])}</small></td></tr>" for c in s["cmds"][:300])
+                     f"<td>{e(c['server'])}<small>{e(c['channel'])}</small></td>"
+                     f"{reply_cell(c)}</tr>" for c in s["cmds"][:300])
         cmd_rows = (f"<div style='max-height:420px;overflow:auto;border-radius:14px'><table><tr><th>When</th><th>Command</th>"
-                    f"<th>Who</th><th>Where</th></tr>{cr}</table></div>")
+                    f"<th>Who</th><th>Where</th><th>What the bot answered</th></tr>{cr}</table></div>"
+                    f"<p class='sub' style='margin:8px 0 0'>🖼️ = a picture · 💬 = a text message (amber: text only, "
+                    f"red: failed or no answer), so odd answers are easy to spot.</p>")
     else:
         cmd_rows = "<p class='sub'>No commands used yet in the last 12 hours.</p>"
     rows = ""
@@ -204,7 +217,7 @@ h1{{font-size:26px;margin:0 0 4px}} .sub{{color:#9a9ab0;margin-bottom:20px}}
 table{{width:100%;border-collapse:collapse;background:#ffffff08;border-radius:14px;overflow:hidden}}
 th,td{{text-align:left;padding:10px 12px;border-bottom:1px solid #ffffff10;font-size:14px;vertical-align:top}}
 th{{color:#9a9ab0;font-size:12px;text-transform:uppercase;letter-spacing:.08em}}
-td small{{display:block;color:#9a9ab0;font-size:12px}} .err{{color:#fca5a5}}
+td small{{display:block;color:#9a9ab0;font-size:12px}} .err{{color:#fca5a5}} td.warn{{color:#fcd34d}} td.rp{{max-width:420px;overflow-wrap:anywhere}}
 .th{{height:90px;max-width:220px;object-fit:contain;border-radius:8px;background:#ffffff08;display:block}}
 .th:hover{{outline:2px solid #3ddc97}}
 </style></head><body><div class="wrap">

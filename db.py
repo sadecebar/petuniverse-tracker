@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS war_results (
   PRIMARY KEY (war_id, uid));
 CREATE INDEX IF NOT EXISTS war_results_uid ON war_results(uid, war_end);
 CREATE TABLE IF NOT EXISTS cmds (
-  t REAL, guild_id INTEGER, channel_id INTEGER, user_id INTEGER, user TEXT, cmd TEXT, opts TEXT, ok INTEGER);
+  t REAL, guild_id INTEGER, channel_id INTEGER, user_id INTEGER, user TEXT, cmd TEXT, opts TEXT, ok INTEGER, reply TEXT);
 CREATE TABLE IF NOT EXISTS posts (
   t REAL, guild_id INTEGER, channel_id INTEGER, kind TEXT, what TEXT);
 """
@@ -59,6 +59,8 @@ def con():
         cols = [r[1] for r in _con.execute("PRAGMA table_info(posts)").fetchall()]
         if "img" not in cols:  # older databases: add the picture column
             _con.execute("ALTER TABLE posts ADD COLUMN img TEXT")
+        if "reply" not in [r[1] for r in _con.execute("PRAGMA table_info(cmds)").fetchall()]:  # older: what the bot answered
+            _con.execute("ALTER TABLE cmds ADD COLUMN reply TEXT")
     return _con
 
 
@@ -119,11 +121,11 @@ def prune_posts():
                 pass
 
 
-def log_cmd(gid, channel_id, user_id, user, cmd, opts, ok=True):
-    """Remember who ran which command, for the dashboard (kept 12 hours)."""
+def log_cmd(gid, channel_id, user_id, user, cmd, opts, ok=True, reply=""):
+    """Remember who ran which command and what the bot answered, for the dashboard (kept 12 hours)."""
     try:
-        x("INSERT INTO cmds VALUES (?,?,?,?,?,?,?,?)", time.time(), gid, channel_id, user_id, user[:60],
-          cmd[:60], (opts or "")[:200], 1 if ok else 0)
+        x("INSERT INTO cmds (t, guild_id, channel_id, user_id, user, cmd, opts, ok, reply) VALUES (?,?,?,?,?,?,?,?,?)",
+          time.time(), gid, channel_id, user_id, user[:60], cmd[:60], (opts or "")[:200], 1 if ok else 0, (reply or "")[:400])
         x("DELETE FROM cmds WHERE t < ?", time.time() - POSTS_KEEP_S)
     except Exception:
         pass
