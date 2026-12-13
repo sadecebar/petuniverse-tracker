@@ -124,17 +124,18 @@ def setup(bot):
                 (f"Right now those are: {names}." if names else "I haven't read the ranking yet, try in a minute."),
                 ephemeral=True)
         rec = db.get(key(hit["id"]))
-        if not rec or not rec.get("prev"):
-            when = f" It was last read <t:{int(rec['cur']['t'])}:t>." if rec else ""
-            return await i.response.send_message(
-                f"I don't have a full hour for **{hit['name']}** yet. The site updates once an hour; the numbers show "
-                f"after its next update.{when}", ephemeral=True)
         await i.response.defer()
+        if not rec or not rec.get("prev"):  # no full hour of its own: the war tracker's last saved one
+            c, cur = await war.current(hit["id"])
+            older = [x for x in war.snaps(hit["id"]) if cur and x["t"] < cur["t"] - 1]
+            prev = war.prev_snap(older, cur["t"]) if older else None
+            if not prev or cur["t"] - prev["t"] > MAX_GAP_S:
+                return await i.followup.send(f"petsuniverse.org closed its API before the bot had saved a full hour "
+                                             f"for **{hit['name']}**. See https://petsuniverse.org/clans")
+            rec = {"clan": c, "cur": cur, "prev": prev}
         png, summary = await build(i.guild_id or 0, rec)
-        text = f"⏱️ **{rec['clan']['name']}**, from <t:{int(rec['prev']['t'])}:t> to <t:{int(rec['cur']['t'])}:t>"
-        if time.time() - rec["cur"]["t"] > 4200:  # the site updates hourly: it is late
-            text += (f"\n⚠️ The website hasn't updated its stats since <t:{int(rec['cur']['t'])}:t>, "
-                     "so this is the latest hour it has.")
+        text = f"⏱️ **{rec['clan']['name']}**, from <t:{int(rec['prev']['t'])}:f> to <t:{int(rec['cur']['t'])}:t>"
+        text += "\n⚠️ petsuniverse.org closed its API, so this is the last hour the bot could read."
         if war.phase(db.get("war_battle")) in ("before", "ended"):
             text += f"\n⏸️ {war.phase_text()}. War points only move during a war."
         if not png:

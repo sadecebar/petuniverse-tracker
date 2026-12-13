@@ -37,34 +37,14 @@ async def session():
     return _session
 
 
+# petsuniverse.org closed its API to other programs (13 Dec 2026), so the bot asks it nothing.
+CLOSED = ("petsuniverse.org closed its API, so the bot can't read new stats. "
+          "See them at https://petsuniverse.org/clans")
+
+
 async def api(query, referer="/"):
-    """GET /api/public.php?<query> -> dict. Raises SiteError when the site can't answer."""
-    s = await session()
-    async with _lock:
-        for attempt in range(4):
-            wait = GAP_S - (time.monotonic() - _last[0])
-            if wait > 0:
-                await asyncio.sleep(wait)
-            _last[0] = time.monotonic()
-            try:
-                async with s.get(f"{BASE}/api/public.php?{query}", headers={
-                        "User-Agent": UA, "Referer": BASE + referer, "Accept": "application/json"}) as r:
-                    if r.status == 429 or r.status >= 500:
-                        delay = 5 * (attempt + 1)
-                        log.warning("site %s for %s, waiting %ss", r.status, query[:60], delay)
-                        await asyncio.sleep(delay)
-                        continue
-                    if r.status != 200:
-                        raise SiteError(f"site answered {r.status}")
-                    body = await r.text()
-                    STATS["requests"] += 1
-                    STATS["bytes"] += len(body)
-                    return json.loads(body)
-            except (aiohttp.ClientError, asyncio.TimeoutError) as e:
-                if attempt == 3:
-                    raise SiteError(str(e)[:120] or type(e).__name__)
-                await asyncio.sleep(3 * (attempt + 1))
-        raise SiteError("site is busy (too many requests)")
+    """Every read of the website ends here."""
+    raise SiteError(CLOSED)
 
 
 # ------------------------------------------------------------------ clans

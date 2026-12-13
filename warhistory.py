@@ -113,8 +113,13 @@ def setup(bot):
                     f"I can't find **{name}** on petsuniverse.org." + (f" Did you mean: {tip}?" if tip else
                     " Use the Roblox username."))
             avatar = (await pu.headshots([hit["uid"]])).get(int(hit["uid"]))
-        except pu.SiteError as e:
-            return await i.followup.send(f"petsuniverse.org didn't answer ({e}). Try again in a minute.")
+        except pu.SiteError as e:  # the website is closed to the bot: look the player up in the saved results
+            old = db.q("SELECT uid, name, display FROM war_results WHERE lower(name)=lower(?) OR lower(display)=lower(?) "
+                       "ORDER BY lower(name)=lower(?) DESC, war_end DESC LIMIT 1", name, name, name)
+            if not old:
+                return await i.followup.send(f"No saved war results for **{name}**. Use the Roblox username.\n{e}")
+            hit = old[0]
+            avatar = (await pu.headshots([hit["uid"]])).get(int(hit["uid"]))
         rows = db.q("SELECT * FROM war_results WHERE uid=? ORDER BY war_end DESC LIMIT 8", int(hit["uid"]))
         saved = db.q("SELECT war_name, war_end FROM war_results GROUP BY war_id ORDER BY war_end")
         who = hit.get("display") or hit.get("name")

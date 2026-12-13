@@ -1,9 +1,8 @@
-"""One shared Chrome for every picture. Pages are drawn on the petsuniverse.org origin so the
-site's protected pet pictures (/img.php) load the same way they do on the site."""
+"""One shared Chrome for every picture, drawn on a blank page (the website is not contacted)."""
 import asyncio
 import logging
 
-from pu import BASE, UA
+from pu import UA
 
 log = logging.getLogger("render")
 _pw = None
@@ -35,10 +34,6 @@ async def render(html, width=640, card_width=600):
                                                  user_agent=UA, bypass_csp=True)
                 try:
                     pg = await ctx.new_page()
-                    try:
-                        await pg.goto(f"{BASE}/api/public.php?r=meta", wait_until="domcontentloaded", timeout=30000)
-                    except Exception as e:
-                        log.warning("site origin failed (pictures may be missing): %s", str(e)[:100])
                     await pg.set_content(html, wait_until="networkidle", timeout=25000)
                     try:
                         await pg.wait_for_function("document.fonts.status === 'loaded'", timeout=10000)

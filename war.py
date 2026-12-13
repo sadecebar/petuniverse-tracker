@@ -375,19 +375,17 @@ def status_line(gid):
 
 
 async def current(cid):
-    """(clan page, snapshot-like dict for now) for a card that isn't saved (tests)."""
-    c = await pu.clan_fresh(cid)
-    if not c.get("members"):
+    """(clan page, snapshot) for /war test. The website is closed to the bot, so this is the last hour
+    it saved: the newest reading in which the points had changed."""
+    lst = snaps(cid)
+    saved = db.get(f"members:{cid}") or {}
+    c = ({**(saved.get("clan") or {}), "members": saved["list"]} if saved.get("list")
+         else (db.get(f"tophour:{cid}") or {}).get("clan") or {})
+    if not lst or not c.get("members"):
         return c, None
-    try:
-        season = await pu.season_clans()
-    except pu.SiteError:
-        season = None
-    rank = c.get("rank_season")
-    if season:
-        board = sorted(season, key=lambda x: -float(x.get("points") or 0))
-        rank = next((n for n, x in enumerate(board, 1) if x.get("id") == cid), rank)
-    return c, {"t": time.time(), "rank": rank, "points": float(c.get("points") or 0), "m": {}}
+    cur = next((lst[n] for n in range(len(lst) - 1, 0, -1) if lst[n]["m"] != lst[n - 1]["m"]), lst[-1])
+    members = [{**m, "p": cur["m"][str(m["u"])]} for m in c["members"] if str(m["u"]) in cur["m"]]
+    return {**c, "id": cid, "points": cur["points"], "members": members}, cur
 
 
 # ------------------------------------------------------------------ commands
@@ -414,7 +412,7 @@ def setup(bot):
         try:
             c, sugg = await pu.find_clan(clan)
         except pu.SiteError as ex:
-            return await i.followup.send(f"petsuniverse.org didn't answer ({ex}). Try again in a minute.")
+            return await i.followup.send(str(ex))
         if not c:
             tip = ", ".join(f"**{s['name']}** [{s['tag']}]" for s in sugg)
             return await i.followup.send(f"No clan called **{clan}**." + (f" Did you mean: {tip}?" if tip else ""))
@@ -472,31 +470,19 @@ def setup(bot):
         for r in rows:
             c, cur = await current(r["clan_id"])
             if not cur:
-                await i.followup.send(f"⚔️ **{r['clan_name']}**: the site shows no member list right now. Try again in a bit.")
+                await i.followup.send(f"⚔️ **{r['clan_name']}**: no saved stats for this clan.")
                 continue
             png, summary = await make_png(i.guild_id, r["clan_id"], c, cur, tag="🧪 TEST")
-            note = f"🧪 Test post · the hourly cards go to <#{r['channel_id']}>"
+            note = f"📁 The last stats the bot could read, from <t:{int(cur['t'])}:f>"
             if png:
                 await i.followup.send(note, file=discord.File(io.BytesIO(png), "war.png"))
             else:
                 await i.followup.send(f"{note}\n⚔️ **{c['name']}** {summary}")
             db.log_post(i.guild_id, i.channel_id, "🧪 war test", c["name"], png)
-            tpng = await warboard.make_png(i.guild_id, c, tag="🧪 TEST") if trend_on(i.guild_id) else None
-            if not trend_on(i.guild_id):
-                await i.followup.send("📈 The trend picture is off on this server (`/war trend on` to turn it on).")
-            elif tpng:
+            tpng = await warboard.make_png(i.guild_id, c, cur["t"], tag="🧪 TEST") if trend_on(i.guild_id) else None
+            if tpng:
                 await i.followup.send(file=discord.File(io.BytesIO(tpng), "war-trend.png"))
                 db.log_post(i.guild_id, i.channel_id, "🧪 war trend", c["name"], tpng)
-            else:  # no real history yet (no war running): show an example so the picture can be seen
-                ex = await warboard.make_example(i.guild_id, c)
-                note = ("📈 **Example of the second picture** (simulated history, because no war has been running). "
-                        "In a war it is posted right after each hourly card, like this.")
-                if ex:
-                    await i.followup.send(note, file=discord.File(io.BytesIO(ex), "war-trend.png"))
-                    db.log_post(i.guild_id, i.channel_id, "🧪 war trend (example)", c["name"], ex)
-                else:
-                    await i.followup.send("📈 The trend picture shows up once the bot has seen two hourly rounds of a war "
-                                          "(it starts with the war and grows to the last 24 hours).")
 
     test.autocomplete("clan")(ac_tracked)
 

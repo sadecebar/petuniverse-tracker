@@ -50,7 +50,7 @@ def setup(bot):
                     " Players show up there after they join the game once. Use the Roblox username."))
             data = await player_data(hit["uid"])
         except pu.SiteError as e:
-            return await i.followup.send(f"petsuniverse.org didn't answer ({e}). Try again in a minute.")
+            return await i.followup.send(str(e))
         if not data:
             return await i.followup.send(f"petsuniverse.org has no stats for **{name}** yet.")
         p = data["player"]

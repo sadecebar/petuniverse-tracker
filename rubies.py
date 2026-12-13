@@ -404,7 +404,7 @@ def setup(bot):
         try:
             c, sugg = await pu.find_clan(clan)
         except pu.SiteError as ex:
-            return await i.followup.send(f"petsuniverse.org didn't answer ({ex}). Try again in a minute.")
+            return await i.followup.send(str(ex))
         if not c:
             tip = ", ".join(f"**{s['name']}** [{s['tag']}]" for s in sugg)
             return await i.followup.send(f"No clan called **{clan}**." + (f" Did you mean: {tip}?" if tip else ""))
@@ -469,7 +469,7 @@ def setup(bot):
         await i.response.defer()  # the answer (the picture) goes in this channel
         await first_read(i.guild_id)
         pics = await report_pngs(i.guild_id, tag="🧪 TEST")
-        note = f"🧪 Test post · the real ones go to <#{s[0]['channel_id']}>"
+        note = "📁 From the last stats the bot could read"
         if not pics:
             return await i.followup.send(note + "\nNo player data yet, try again in a minute.")
         for n_, (title, png, n) in enumerate(pics):

@@ -210,7 +210,7 @@ def setup(bot, tracker):
         try:
             c, sugg = await pu.find_clan(clan)
         except pu.SiteError as e:
-            return await i.followup.send(f"petsuniverse.org didn't answer ({e}). Try again in a minute.")
+            return await i.followup.send(str(e))
         if not c:
             tip = ", ".join(f"**{s['name']}** [{s['tag']}]" for s in sugg)
             return await i.followup.send(f"No clan called **{clan}**." + (f" Did you mean: {tip}?" if tip else ""))
@@ -283,7 +283,7 @@ def setup(bot, tracker):
         try:
             h, ch = await tracker.latest_for_guild(i.guild_id)
         except pu.SiteError as e:
-            return await i.followup.send(f"petsuniverse.org didn't answer ({e}). Try again in a minute.")
+            return await i.followup.send(str(e))
         if not h:
             return await i.followup.send("No recent rare hatch found for what this server tracks. "
                                          "(Add a clan or player first, or try again after someone hatches.)")

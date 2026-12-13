@@ -48,11 +48,10 @@ class Bot(discord.Client):
                 if e.name != mod:
                     raise
         add_status(self)
-        import closing  # the website closed its API: only say that the bot is shutting down
+        import closing  # the website closed its API: no automatic posts, the bot is shutting down
         closing.setup(self)
         import dashboard
         await dashboard.start_web(self)
-        self.tasks.append(asyncio.create_task(closing.run(self)))
         await self.sync_commands()
 
     async def sync_commands(self):
@@ -115,7 +114,9 @@ def add_status(bot):
         import hatches
         gid = i.guild_id
         ok = hatches.STATUS["last_ok"]
+        import closing
         lines = ["**PetUniverse Tracker · status**",
+                 f"📢 Automatic posts are off. The bot closes <t:{closing.CLOSE_AT}:R>.",
                  f"🥚 Hatch feed: last read {f'<t:{int(ok)}:R>' if ok else 'not yet'}"]
         n_c = len(db.q("SELECT 1 FROM hatch_clans WHERE guild_id=?", gid))
         n_p = len(db.q("SELECT 1 FROM hatch_players WHERE guild_id=?", gid))
