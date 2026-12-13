@@ -1,9 +1,7 @@
 """The bot is closing because petsuniverse.org no longer allows API access. Until CLOSE_AT it only
-says so: once in every server, then every hour in the war channels, and as the answer to any command.
+says so: one notice per channel, never repeated, and as the answer to any command.
 It asks the website for nothing."""
-import asyncio
 import logging
-import time
 from datetime import datetime, timezone
 
 import discord
@@ -39,34 +37,26 @@ def channels(table):
 
 
 async def announce(bot):
-    """Once per server (remembered across restarts), in the first channel the bot posts to that works."""
-    done = set(db.get("closing_sent", []))
+    """One notice in each channel where the war cards went; a server without one gets it in another
+    channel the bot posts to. Told channels are remembered, so a restart never posts it again."""
+    done = set(db.get("closing_channels", []))
+    told = set()  # servers that have the notice
     for table in ("war", "rubies", "hatch_clans", "hatch_players"):
         for gid, channel_id in channels(table):
-            if gid not in done and await say(bot, gid, channel_id):
-                done.add(gid)
-                db.put("closing_sent", sorted(done))
-    log.info("closing notice sent to %d servers", len(done))
-
-
-async def hourly(bot, hour):
-    """The explanation where the hourly war cards used to come, once per hour."""
-    if db.get("closing_hour") == hour:
-        return
-    db.put("closing_hour", hour)
-    sent = [await say(bot, gid, channel_id) for gid, channel_id in channels("war")]
-    log.info("hourly closing notice sent to %d of %d war channels", sum(sent), len(sent))
+            if table != "war" and gid in told:
+                continue
+            if channel_id not in done:
+                if not await say(bot, gid, channel_id):
+                    continue
+                done.add(channel_id)
+                db.put("closing_channels", sorted(done))
+            told.add(gid)
+    log.info("closing notice is in %d channels of %d servers", len(done), len(told))
 
 
 async def run(bot):
     await bot.wait_until_ready()
     await announce(bot)
-    while not bot.is_closed():
-        hour = (int(time.time()) // 3600 + 1) * 3600
-        if hour >= CLOSE_AT:
-            return
-        await asyncio.sleep(hour + 15 - time.time())
-        await hourly(bot, hour)
 
 
 def setup(bot):
