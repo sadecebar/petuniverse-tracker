@@ -96,6 +96,7 @@ A local web page (bound to `127.0.0.1` only) shows whether the bot is healthy. I
 | `/rubies add-clan` · `add-player` · `remove` · `every` · `stop` · `test` | admins | Rubies pictures, every 1–24 h |
 | `/stats roblox:<name>` | everyone | A player's stats as one card |
 | `/warhistory roblox:<name>` | everyone | How a player placed in past clan wars (saved when each war ends) |
+| `/clanhour clan:<name or tag>` | everyone | What each member of a top 10 clan earned in the last hour (only when asked, nothing is posted by itself) |
 | `/timezone` | admins | Show times in the server's own time zone |
 | `/status` | admins | What is tracked here, and when it last ran |
 
@@ -207,6 +208,7 @@ Make the package public once (GitHub → your profile → Packages → the image
 | `rubies.py` · `rubycard.py` | Hourly player and donation snapshots, `/rubies` · the rubies card style |
 | `rubyplayer.py` | The full rubies card for a single tracked player (place, rates, last 24 hours, players around them) |
 | `warhistory.py` · `warhistcard.py` | Saves the final standings of the top 50 clans when a war ends, `/warhistory` · its card |
+| `tophour.py` | Keeps the two newest readings of the top 10 clans, `/clanhour` |
 | `stats.py` · `statscard.py` · `statdata.py` | `/stats` · the stats card · the site's stat labels and icons |
 | `pu.py` | Everything that talks to petsuniverse.org and Roblox: one request queue, caches |
 | `render.py` | HTML → PNG with one shared headless Chrome |
