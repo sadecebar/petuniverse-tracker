@@ -43,16 +43,16 @@ class Bot(discord.Client):
         for mod in ("war", "rubies", "stats", "warhistory", "tophour"):  # added as they are built
             try:
                 m = __import__(mod)
-                t = m.setup(self)
-                if t:
-                    self.tasks.append(asyncio.create_task(t.run()))
+                m.setup(self)  # the commands stay listed; the trackers are not started
             except ModuleNotFoundError as e:
                 if e.name != mod:
                     raise
         add_status(self)
+        import closing  # the website closed its API: only say that the bot is shutting down
+        closing.setup(self)
         import dashboard
         await dashboard.start_web(self)
-        self.tasks.append(asyncio.create_task(self.hatch.run()))
+        self.tasks.append(asyncio.create_task(closing.run(self)))
         await self.sync_commands()
 
     async def sync_commands(self):
