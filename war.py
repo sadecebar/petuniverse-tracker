@@ -99,7 +99,7 @@ async def snapshot(cid, season=None):
     if season:  # order by points: the site's own place number can lag a little behind the points
         board = sorted(season, key=lambda x: -float(x.get("points") or 0))
         rank = next((n for n, x in enumerate(board, 1) if x.get("id") == cid), rank)
-    s = {"t": time.time(), "rank": rank, "points": float(c.get("points") or 0),
+    s = {"t": time.time(), "at": c.get("at"), "rank": rank, "points": float(c.get("points") or 0),
          "m": {str(m["u"]): float(m["p"]) for m in ms}}
     lst = [x for x in snaps(cid) if s["t"] - x["t"] > 120] + [s]  # one per few minutes is enough
     db.put(f"war:{cid}", lst[-KEEP:])
@@ -114,6 +114,36 @@ def prev_snap(lst, now):
         return old[-1]
     young = [s for s in lst if now - s["t"] >= 300]
     return young[0] if young else None
+
+
+def unchanged(cur, prev):
+    """True when the website hasn't updated the stats between these two readings (not merely an hour of +0)."""
+    if not cur or not prev or not cur.get("m") or cur["m"] != prev.get("m"):
+        return False
+    at, before = cur.get("at"), prev.get("at")
+    return not at or not before or at == before
+
+
+def site_note(cur, prev):
+    """A line for the message when the numbers need explaining because of the website, else ''."""
+    at, before = (cur or {}).get("at"), (prev or {}).get("at")
+    if unchanged(cur, prev):
+        since = f" since <t:{int(at)}:t>" if at else ""
+        return (f"⚠️ **The website didn't update the stats this hour.** petsuniverse.org hasn't changed them{since}, "
+                "so everyone shows +0. The bot isn't broken: the points show up when the site updates.")
+    if at and before and at - before > 5400:
+        return (f"ℹ️ These gains cover about {round((at - before) / 3600)} hours, not one: "
+                "the website didn't update in between.")
+    return ""
+
+
+def note_for(cid, cur):
+    """site_note() for the card that compares `cur` with the clan's earlier readings."""
+    if not cur:
+        return ""
+    start = war_start()
+    lst = [s for s in snaps(cid) if (not start or s["t"] >= start - 120) and s["t"] < cur["t"] - 1]
+    return site_note(cur, prev_snap(lst, cur["t"]))
 
 
 def rows_for(c, lst, now, tz):
@@ -172,6 +202,8 @@ def card_html(c, rows, prev, cur, tz, icon_url, heads, tag="⚔️ CLAN WAR", fi
         since = f"vs {datetime.fromtimestamp(prev['t'], tz):%Y-%m-%d %H:%M}"
     else:
         since = "first check · gains show from the next one"
+    if unchanged(cur, prev):
+        since = "⚠️ the website hasn't updated the stats, so no gains yet (not a bot problem)"
     img = f'<img src="{e(icon_url)}">' if icon_url else ""
     chip = f'<span class="gn">+{e(sh(total))}</span>' if have else ""
     place = ""
@@ -265,7 +297,8 @@ class WarTracker:
                         db.log_post(g["guild_id"], g["channel_id"], "⚠️ war (site down)", g["clan_name"])
                         continue
                     png, summary = await make_png(g["guild_id"], cid, c, cur)
-                    await post(self.bot, g["channel_id"], png, f"⚔️ **{c['name']}** {summary}", cur["t"])
+                    await post(self.bot, g["channel_id"], png, f"⚔️ **{c['name']}** {summary}", cur["t"],
+                               content=note_for(cid, cur) or None)
                     db.log_post(g["guild_id"], g["channel_id"], "⚔️ war",
                                 f"{c['name']} #{cur.get('rank') or '?'}" + (f" · top: {summary}" if summary else ""), png)
                     tpng = await warboard.make_png(g["guild_id"], c, cur["t"]) if trend_on(g["guild_id"]) else None  # 2nd picture

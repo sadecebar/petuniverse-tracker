@@ -27,7 +27,7 @@ def key(cid):
 
 
 def reading(c, rank):
-    return {"t": float(c.get("at") or time.time()), "rank": rank, "points": float(c.get("points") or 0),
+    return {"t": float(c.get("at") or time.time()), "at": c.get("at"), "rank": rank, "points": float(c.get("points") or 0),
             "m": {str(m["u"]): float(m["p"]) for m in c.get("members") or [] if m.get("p") is not None}}
 
 
@@ -132,6 +132,9 @@ def setup(bot):
         await i.response.defer()
         png, summary = await build(i.guild_id or 0, rec)
         text = f"⏱️ **{rec['clan']['name']}**, from <t:{int(rec['prev']['t'])}:t> to <t:{int(rec['cur']['t'])}:t>"
+        if time.time() - rec["cur"]["t"] > 4200:  # the site updates hourly: it is late
+            text += (f"\n⚠️ The website hasn't updated its stats since <t:{int(rec['cur']['t'])}:t>, "
+                     "so this is the latest hour it has.")
         if war.phase(db.get("war_battle")) in ("before", "ended"):
             text += f"\n⏸️ {war.phase_text()}. War points only move during a war."
         if not png:
